@@ -111,7 +111,6 @@ export const Media: CollectionConfig = {
   // rápidos por tipo de imagen, tipo de derechos y «sin usar»; las más recientes primero.
   defaultSort: '-createdAt',
   admin: { listSearchableFields: ['alt', 'credit', 'rightsHolder'], defaultColumns: ['filename', 'alt', 'imageKind', 'rightsType', 'credit', 'createdAt'],
-    description: 'Busca por texto alternativo, autoría o crédito y titular de los derechos.',
     components: { beforeListTable: ['/components/cms-media-filters#MediaFilters'] } },
   access: {
     create: ({ req }) => editorialUser({ req }) || municipalSpaceOf(req) !== null,

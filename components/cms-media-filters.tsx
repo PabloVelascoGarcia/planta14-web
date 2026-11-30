@@ -37,6 +37,7 @@ export function MediaFilters() {
   };
   const select = { minHeight: 40, padding: "0 10px", border: "1px solid var(--theme-elevation-150)", borderRadius: 4, background: "var(--theme-input-bg)", color: "var(--theme-text)" };
   return <div data-media-filters style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center", margin: "0 0 16px" }}>
+    <p style={{ flexBasis: "100%", margin: 0, opacity: 0.75 }}>El buscador encuentra por texto alternativo, autoría o crédito y titular de los derechos.</p>
     <label style={{ display: "flex", gap: 6, alignItems: "center" }}>Tipo
       <select value={current.imageKind} onChange={e => apply({ imageKind: e.target.value })} data-media-filter="imageKind" style={select}>
         {KINDS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
