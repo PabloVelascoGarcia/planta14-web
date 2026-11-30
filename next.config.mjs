@@ -1,6 +1,7 @@
 // Netlify serves deploy previews under their own address. Fix the public URL at build time so that
 // share images and canonical links of a preview point to the preview and not to the production site.
 import { withPayload } from '@payloadcms/next/withPayload';
+import { fileURLToPath } from 'node:url';
 
 const context = process.env.CONTEXT;
 const publicUrl = context && context !== "production"
@@ -11,6 +12,9 @@ const publicUrl = context && context !== "production"
 // Metadata (title, Open Graph, robots) always goes in <head>, never streamed into <body>: every client,
 // including social previews (WhatsApp, Facebook) and search crawlers, sees it in the first response.
 const nextConfig = { htmlLimitedBots: /.*/,
+  // Caché de páginas y datos en la memoria del proceso (lib/page-cache-handler.mjs): solo lo generado con la web en
+  // marcha, acotada y vaciada al publicar. Sin la caché en memoria por defecto de Next (sería doble).
+  cacheHandler: fileURLToPath(new URL('./lib/page-cache-handler.mjs', import.meta.url)), cacheMaxMemorySize: 0,
   // globalNotFound: 404 propia (app/global-not-found.tsx) también para direcciones sin ruta.
   experimental: { globalNotFound: true, ...(process.env.LOW_MEMORY_BUILD === 'true' ? { cpus: 1, webpackMemoryOptimizations: true } : {}) },
   ...(publicUrl ? { env: { SITE_URL: publicUrl } } : {}),

@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import { StatsScope } from "@/components/stats-beacon";
-import Link from "next/link";
+import Link from "@/components/link";
 import { FiestaList } from "@/components/fiesta-list";
 import { getFiestas, madridToday, monthLabel, overlaps, upcoming, weekend } from "@/lib/fiestas";
 import { territories } from "@/lib/mock-data";
 import { slugify } from "@/lib/utils";
+
+// Depende de la dirección (?…), de la sesión o de cabeceras: se fabrica en cada visita y nunca entra en la caché.
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Fiestas de las Cuencas",

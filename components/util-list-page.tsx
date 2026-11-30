@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { notFound } from "next/navigation";
 import { StatsScope } from "@/components/stats-beacon";
 import { GrantItem, JobItem, PlaceItem, ServiceItem } from "@/components/util-blocks";

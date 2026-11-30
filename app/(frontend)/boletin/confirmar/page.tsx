@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { TokenForm } from "../token-form";
 import { confirmSubscription } from "../actions";
 
+// Depende de la dirección (?…), de la sesión o de cabeceras: se fabrica en cada visita y nunca entra en la caché.
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = { title: "Confirma tu suscripción", robots: { index: false, follow: false } };
 
 export default async function ConfirmarBoletin({ searchParams }: { searchParams: Promise<{ t?: string }> }) {

@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { StatsScope } from "@/components/stats-beacon";
 import { notFound } from "next/navigation";
 import { activeTowns, getPlaces, hiddenByConcejo } from "@/lib/util";
 import { Thumb } from "@/components/util-blocks";
 import { UTIL_TOWNS } from "@/lib/util-sources";
+
+// Depende de la dirección (?…), de la sesión o de cabeceras: se fabrica en cada visita y nunca entra en la caché.
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = { title: "Patrimonio de las Cuencas", alternates: { canonical: "/util/patrimonio" } };
 

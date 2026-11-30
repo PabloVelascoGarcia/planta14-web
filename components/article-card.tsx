@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import type { Article } from "@/lib/mock-data";
 import { shortPublished } from "@/lib/utils";
 import { concejoHref, sectionHref } from "@/lib/taxonomy";

@@ -28,9 +28,11 @@ export async function generateMetadata({ params }: { params: Promise<{ municipal
 }
 const townLabel = (slug: string) => allConcejos().find(c => slugify(c) === slug) ?? slug;
 
-export default async function Page({ params, searchParams }: { params: Promise<{ municipality: string }>; searchParams: Promise<{ seccion?: string }> }) {
+// Ya hecha y renovada como mucho cada minuto (y al momento al publicar). «?seccion=» lo lee el navegador (MunicipalPage).
+export const revalidate = 60;
+
+export default async function Page({ params }: { params: Promise<{ municipality: string }> }) {
   const { municipality } = await params;
-  const { seccion } = await searchParams;
   const space = await getMunicipalSpace(municipality);
   if (!space) notFound();
   const demo = contentSource() === "demo";
@@ -47,5 +49,5 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   // «Útil» solo con contenido real (las fuentes automáticas usan la caché de la base de datos) y con el espacio activo.
   // En la página del concejo, un resumen compacto; todo lo útil, en /[concejo]/util.
   const util = demo || !active ? null : <UtilSummary data={await getUtilData(space.territory)} name={townLabel(space.territory)} />;
-  return <><StatsScope town={space.territory} section="concejo" /><MunicipalPage space={space} active={active} contents={contents} articles={await getArticlesByConcejo(space.territory)} fiestas={fiestas} demo={demo} util={util} initialSection={typeof seccion === "string" ? seccion : "news"} /></>;
+  return <><StatsScope town={space.territory} section="concejo" /><MunicipalPage space={space} active={active} contents={contents} articles={await getArticlesByConcejo(space.territory)} fiestas={fiestas} demo={demo} util={util} /></>;
 }

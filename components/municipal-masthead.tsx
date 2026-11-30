@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import type { MunicipalSpace } from "@/lib/demo/municipal";
 
 export function MunicipalMasthead({ space, panel = false, live = false }: { space: MunicipalSpace; panel?: boolean; live?: boolean }) {

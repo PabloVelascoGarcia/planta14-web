@@ -1,5 +1,5 @@
 import type { AdminViewServerProps, Payload } from "payload";
-import Link from "next/link";
+import Link from "@/components/link";
 import { DefaultTemplate } from "@payloadcms/next/templates";
 import { CmsInboxActions } from "./cms-inbox-actions";
 import { CmsPublicationRow } from "./cms-withdraw";

@@ -4,6 +4,9 @@ import { getMunicipalSpace } from "@/lib/municipal-content";
 import { contentSource } from "@/lib/content-source";
 import { MunicipalPasswordReset } from "@/components/municipal-password-reset";
 
+// Depende de la dirección (?…), de la sesión o de cabeceras: se fabrica en cada visita y nunca entra en la caché.
+export const dynamic = "force-dynamic";
+
 export function generateMetadata() {
   return { title: "Contraseña nueva · Panel municipal", robots: { index: false, follow: false }, referrer: "no-referrer" as const };
 }

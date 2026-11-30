@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { ArticleCard } from "@/components/article-card";
 import { fiestaDates, type Fiesta } from "@/lib/fiestas-dates";
 import type { Article } from "@/lib/mock-data";

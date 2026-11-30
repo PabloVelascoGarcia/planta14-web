@@ -3,6 +3,9 @@ import { notFound } from "next/navigation";
 import { lettersActive } from "@/lib/letters";
 import { ConfirmLetter } from "./confirm-letter";
 
+// Depende de la dirección (?…), de la sesión o de cabeceras: se fabrica en cada visita y nunca entra en la caché.
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = { title: "Confirma tu carta", robots: { index: false, follow: false } };
 
 export default async function ConfirmarCarta({ searchParams }: { searchParams: Promise<{ t?: string }> }) {

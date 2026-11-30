@@ -76,7 +76,10 @@ const TRACKS = {
 };
 
 export async function run(ctx) {
-  const { payload, users, web, origin, passed, assert, browser, signIn, password, mails, page, stop, start, directory } = ctx;
+  const { payload, users, web, origin, passed, assert, browser, signIn, password, mails, stop, start, directory } = ctx;
+  // Las fuentes se renuevan en segundo plano en el servidor y las páginas de «Útil» se renuevan solas (como mucho cada
+  // 2 minutos): aquí, para comprobar cada cambio al momento, se vacía la caché de páginas antes de mirar.
+  const page = async url => { await ctx.revalidate(); return ctx.page(url); };
   const { sql } = await import('@payloadcms/db-postgres');
   const db = query => payload.db.drizzle.execute(query);
   const state = { boe: 'ok', bdns: 'ok', hits: {}, caida: true, bdns429: 0, searches: 0, details: 0 };

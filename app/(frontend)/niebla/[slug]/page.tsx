@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { notFound } from "next/navigation";
 import { magazineStories } from "@/lib/magazine";
 import { MagazineFooter } from "@/components/magazine-footer";

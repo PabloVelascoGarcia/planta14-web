@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { ArticleImage } from "@/components/article-image";
 import { sectionHref } from "@/lib/taxonomy";
 import { getArticles } from "@/lib/cms";

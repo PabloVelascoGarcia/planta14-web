@@ -4,6 +4,9 @@ import { getMunicipalSpace } from "@/lib/municipal-content";
 import { contentSource } from "@/lib/content-source";
 import { MunicipalPanel } from "@/components/municipal-panel";
 import { MunicipalCmsPanel } from "@/components/municipal-cms-panel";
+
+// Depende de la dirección (?…), de la sesión o de cabeceras: se fabrica en cada visita y nunca entra en la caché.
+export const dynamic = "force-dynamic";
 export function generateMetadata() {
   return { title: contentSource() === "demo" ? "Panel municipal · Demostración" : "Panel municipal", robots: { index: false, follow: false } };
 }

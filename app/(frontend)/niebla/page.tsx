@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { magazineStories, season } from "@/lib/magazine";
 import { MagazineFooter } from "@/components/magazine-footer";
 import { territories } from "@/lib/mock-data";

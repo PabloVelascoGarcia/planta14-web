@@ -19,7 +19,7 @@ const directory = await mkdtemp(path.join(os.tmpdir(), 'planta14-participacion-'
 const outbox = path.join(directory, 'correo.jsonl');
 await writeFile(outbox, '');
 Object.assign(process.env, { NODE_ENV: 'production', CMS_ENABLED: 'true', CONTENT_SOURCE: 'payload', PAYLOAD_SECRET: randomUUID() + randomUUID(), DATABASE_URL: databaseURL,
-  CMS_SERVER_URL: origin, SITE_URL: origin, NEWSROOM_DIGEST_ENABLED: 'false', S3_BUCKET: 'planta14-participacion-private', S3_REGION: 'us-east-1', S3_ENDPOINT: `http://127.0.0.1:${s3Port}`, S3_FORCE_PATH_STYLE: 'true',
+  CMS_SERVER_URL: origin, SITE_URL: origin, REVALIDATE_URL: web, NEWSROOM_DIGEST_ENABLED: 'false', S3_BUCKET: 'planta14-participacion-private', S3_REGION: 'us-east-1', S3_ENDPOINT: `http://127.0.0.1:${s3Port}`, S3_FORCE_PATH_STYLE: 'true',
   S3_ACCESS_KEY_ID: 'S3RVER', S3_SECRET_ACCESS_KEY: 'S3RVER', PUBLIC_MEDIA_BASE_URL: `http://127.0.0.1:${s3Port}/planta14-participacion-public`, PUBLIC_MEDIA_BUCKET: 'planta14-participacion-public',
   PLANTA14_TEST_EMAIL_OUTBOX: outbox,
   // Las pruebas nunca consultan las fuentes reales de «Útil» (el bloque util usa un servidor simulado).
@@ -120,6 +120,14 @@ try {
     return response.headers.getSetCookie().map(c => c.split(';')[0]).join('; ');
   };
   ctx.signIn = signIn;
+  // Vaciar la caché de páginas del servidor (como al publicar) cuando la prueba cambia datos sin pasar por Payload
+  // (directamente en la base de datos o con tareas del servidor).
+  ctx.revalidate = async () => {
+    const { createHash } = await import('node:crypto');
+    const token = createHash('sha256').update(`planta14-revalidar:${process.env.PAYLOAD_SECRET}`).digest('hex');
+    const r = await fetch(`${web}/api/revalidar`, { method: 'POST', headers: { 'x-planta14-revalidar': token } });
+    assert.equal(r.status, 204, 'cache flushed');
+  };
   // Entrar en el panel desde su formulario, en un contexto del navegador (la cookie __Host- la pone el servidor).
   ctx.panelLogin = async (context, base, slug, email) => {
     const tab = await context.newPage();
@@ -145,7 +153,7 @@ try {
   assert.ok(juanfranHome.includes('href="/cms/bandeja"') && juanfranHome.includes('data-inbox="compact"'), 'home links to the inbox and shows it');
   passed('«Pendiente de revisar» in the CMS home: municipal publications are not pending; the home shows the inbox and links to /cms/bandeja');
 
-  const blocks = ['participacion-contrasena.mjs', 'participacion-cartas.mjs', 'participacion-sugerencias.mjs', 'participacion-estadisticas.mjs', 'participacion-util.mjs', 'participacion-ocultar.mjs', 'participacion-activacion.mjs', 'participacion-fiestas.mjs', 'participacion-boletin.mjs', 'participacion-boletin-envio.mjs', 'participacion-pie.mjs', 'participacion-portada.mjs', 'participacion-cierre.mjs', 'participacion-panel.mjs', 'participacion-redaccion.mjs', 'participacion-sesion.mjs', 'participacion-formulario-panel.mjs', 'participacion-incendios.mjs', 'participacion-seguridad-panel.mjs', 'participacion-redaccion-noticias.mjs', 'participacion-seguridad-api.mjs', 'participacion-ayuda.mjs', 'participacion-retoques.mjs', 'participacion-carteles.mjs'];
+  const blocks = ['participacion-contrasena.mjs', 'participacion-cartas.mjs', 'participacion-sugerencias.mjs', 'participacion-estadisticas.mjs', 'participacion-util.mjs', 'participacion-ocultar.mjs', 'participacion-activacion.mjs', 'participacion-fiestas.mjs', 'participacion-boletin.mjs', 'participacion-boletin-envio.mjs', 'participacion-pie.mjs', 'participacion-portada.mjs', 'participacion-cierre.mjs', 'participacion-panel.mjs', 'participacion-redaccion.mjs', 'participacion-sesion.mjs', 'participacion-formulario-panel.mjs', 'participacion-incendios.mjs', 'participacion-seguridad-panel.mjs', 'participacion-redaccion-noticias.mjs', 'participacion-seguridad-api.mjs', 'participacion-ayuda.mjs', 'participacion-retoques.mjs', 'participacion-carteles.mjs', 'participacion-rendimiento.mjs'];
   // PARTICIPACION_BLOQUES=contrasena,cartas… para pasar solo algunos (pruebas rápidas); por defecto, todos.
   const only = (process.env.PARTICIPACION_BLOQUES || '').split(',').filter(Boolean);
   for (const file of blocks.filter(f => !only.length || only.some(o => f === `participacion-${o}.mjs`))) {

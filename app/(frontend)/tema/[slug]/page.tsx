@@ -4,7 +4,8 @@ import { ArticleListPage } from "@/components/article-list-page";
 import { getArticlesByTopic } from "@/lib/cms";
 import { slugify, sortedTopics } from "@/lib/utils";
 
-export const dynamic = "force-dynamic";
+// Ya hecha y renovada en segundo plano (y al momento al publicar: cms/revalidate.ts).
+export const revalidate = 60;
 
 type PageProps = {
   params: Promise<{ slug: string }>;

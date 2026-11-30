@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, type ReactNode } from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import type { MunicipalIdentity } from "@/lib/municipal-identity";
 import { MunicipalMasthead } from "./municipal-masthead";
 import { ArticleImage } from "./article-image";
@@ -46,8 +46,15 @@ function assetCredits(identity?: MunicipalIdentity) {
 }
 export function MunicipalPage({ space, active, contents, articles, fiestas = [], demo = false, util = null, initialSection = "news" }: { space: MunicipalSpace; active: boolean; contents: MunicipalContent[]; articles: Article[]; fiestas?: Fiesta[]; demo?: boolean; util?: ReactNode; initialSection?: string }) {
   const identity = space.identity;
-  // Sección inicial desde ?seccion= (las pestañas de /[concejo]/util enlazan aquí).
+  // Sección inicial desde ?seccion= (las pestañas de /[concejo]/util y otros enlaces): la lee el navegador al cargar, así
+  // la página sale ya hecha (caché) y no depende de la dirección.
   const [section, setSection] = useState<string>(sections.some(s => s.id === initialSection) ? initialSection : "news");
+  useEffect(() => {
+    const wanted = new URLSearchParams(window.location.search).get("seccion");
+    if (!wanted || !sections.some(s => s.id === wanted)) return;
+    const frame = requestAnimationFrame(() => setSection(wanted));
+    return () => cancelAnimationFrame(frame);
+  }, []);
   const [browserItems, setBrowserItems] = useState<MunicipalContent[]>([]);
   // Demo only: items published in this browser (localStorage) and a fixed date until hydration. With real content
   // the server already filters expired items (app/(frontend)/[municipality]/page.tsx).

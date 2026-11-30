@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/link";
 import { usePathname } from "next/navigation";
 
 /** Barra de «Última hora» bajo la cabecera (no en las páginas de concejo, que no llevan la cabecera del periódico). */

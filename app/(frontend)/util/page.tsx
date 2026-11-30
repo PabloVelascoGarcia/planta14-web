@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { StatsScope } from "@/components/stats-beacon";
 import { FireStrip, UtilBlocks, UtilTownRows, WeatherStrip } from "@/components/util-blocks";
 import { getUtilData, utilCounts } from "@/lib/util";
 import { UTIL_TOWNS } from "@/lib/util-sources";
+
+// Ya hecha y renovada en segundo plano (y al momento al publicar: cms/revalidate.ts).
+export const revalidate = 120;
 
 export const metadata: Metadata = {
   title: "Útil: carreteras, tiempo, farmacias, ayudas y empleo",

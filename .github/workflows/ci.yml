@@ -36,6 +36,8 @@ jobs:
       - run: npm run build
         env:
           CMS_ENABLED: "false"
+      - name: Caché de páginas públicas (la portada no se fabrica en cada visita)
+        run: node tests/cache-paginas.test.mjs
       - name: ShellCheck de infra/
         run: shellcheck -x infra/generate-env.sh infra/lib/*.sh infra/backup/*.sh infra/restore/*.sh infra/minio/*.sh infra/postgres/*.sh infra/postgres/initdb/*.sh infra/monitor/*.sh infra/test/*.sh
 

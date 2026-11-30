@@ -19,6 +19,8 @@ x-app-env: &app-env
   SITE_INDEXABLE: ${SITE_INDEXABLE:?Decide SITE_INDEXABLE (true para indexar en buscadores, false para no indexar)}
   SITE_URL: https://${SITE_DOMAIN:?Define SITE_DOMAIN (planta14.com)}
   CMS_SERVER_URL: https://${SITE_DOMAIN:?Define SITE_DOMAIN (planta14.com)}
+  # Aviso interno para vaciar la caché de páginas cuando el contenido cambia fuera de la web (importadores, scripts).
+  REVALIDATE_URL: http://app:3000
   PAYLOAD_SECRET: ${PAYLOAD_SECRET:?Define PAYLOAD_SECRET (mínimo 32 caracteres)}
   NODE_OPTIONS: --max-old-space-size=640
   SMTP_ENABLED: ${SMTP_ENABLED:-false}

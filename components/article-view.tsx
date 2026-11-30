@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import type { Article } from "@/lib/mock-data";
 import { formatPublished, slugify } from "@/lib/utils";
 import { AdSlot } from "@/components/ad-slot";

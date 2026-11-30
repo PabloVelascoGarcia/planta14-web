@@ -1,5 +1,5 @@
 import type { AdminViewServerProps } from "payload";
-import Link from "next/link";
+import Link from "@/components/link";
 import { DefaultTemplate } from "@payloadcms/next/templates";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";

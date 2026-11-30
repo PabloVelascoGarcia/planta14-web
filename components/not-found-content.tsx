@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { territories } from "@/lib/mock-data";
 import { slugify } from "@/lib/utils";
 

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { lettersActive } from "@/lib/letters";
-import Link from "next/link";
+import Link from "@/components/link";
 import { LegalPage } from "@/components/legal-page";
 
 export const metadata: Metadata = { title: "Normas de las cartas de los lectores", alternates: { canonical: "/normas-cartas" } };

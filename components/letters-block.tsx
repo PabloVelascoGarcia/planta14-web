@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import type { Letter } from "@/lib/letters";
 import { LETTERS_DISCLAIMER } from "@/lib/letters";
 import { formatDate } from "@/lib/utils";

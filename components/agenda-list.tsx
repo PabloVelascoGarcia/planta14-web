@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { voiceDemoEnabled } from "@/lib/site-config";
 import { municipalContents, getMunicipalSpace, spaceIsActive } from "@/lib/demo/municipal";
 import { agenda } from "@/lib/mock-data";

@@ -3,6 +3,9 @@ import { StatsScope } from "@/components/stats-beacon";
 import { AgendaList } from "@/components/agenda-list";
 import { AdSlot } from "@/components/ad-slot";
 
+// Ya hecha y renovada en segundo plano (y al momento al publicar: cms/revalidate.ts).
+export const revalidate = 60;
+
 export const metadata: Metadata = {
   title: "Agenda",
   description: "Actividades culturales, sociales y vecinales en el Caudal."

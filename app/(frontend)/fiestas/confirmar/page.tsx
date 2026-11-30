@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { ConfirmForm } from "./confirm-form";
 
+// Depende de la dirección (?…), de la sesión o de cabeceras: se fabrica en cada visita y nunca entra en la caché.
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = { title: "Confirma tu fiesta", robots: { index: false, follow: false } };
 
 export default async function ConfirmarFiestaPage({ searchParams }: { searchParams: Promise<{ t?: string }> }) {

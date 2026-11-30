@@ -100,6 +100,15 @@ import previous_{$CADDY_PREVIOUS_DOMAIN_REDIRECT:off}
 		respond `{"errors":[{"message":"Planta 14 se está actualizando. Durante unos minutos puedes consultarlo todo, pero no guardar cambios. Lo publicado sigue en la web. Vuelve a intentarlo en un rato."}],"maintenance":true}` 503
 	}
 
+	# Archivos públicos fijos (logotipo, escudos y fotos de cabecera de los concejos): una semana en la caché del
+	# navegador, en lugar de volver a pedirlos en cada visita. Los de /_next/static ya van con caché de un año (Next) y
+	# las imágenes de las noticias se sirven desde su propio almacenamiento, con su caché.
+	@public_files path_regexp public_files ^/(marca|images|aller|lena|mieres|morcin|riosa|ribera-de-arriba)/[^/]+\.(png|jpe?g|webp|svg|ico)$
+	header @public_files {
+		Cache-Control "public, max-age=604800"
+		defer
+	}
+
 	# Monitor externo de disponibilidad: nunca en caché.
 	handle /api/health {
 		header Cache-Control "no-store"

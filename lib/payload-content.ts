@@ -1,3 +1,4 @@
+import { cachedData } from './data-cache';
 import type { Article, Author } from './mock-data';
 import type { MunicipalContent, MunicipalSpace } from './demo/municipal';
 import type { MunicipalIdentity } from './municipal-identity';
@@ -141,7 +142,7 @@ export function articleContract(doc: PayloadArticle): Article {
     ...(doc.agenda?.eventAt ? { eventAt: madridLocal(doc.agenda.eventAt), ...(doc.agenda.place ? { eventPlace: doc.agenda.place } : {}) } : {}),
   };
 }
-export async function payloadArticles(): Promise<Article[]> {
+async function payloadArticlesRead(): Promise<Article[]> {
   const payload = await contentClient();
   const result = await payload.find({ collection: 'articles', overrideAccess: false, where: { _status: { equals: 'published' } }, depth: 2, pagination: false, sort: '-publishedAt' });
   return result.docs.map(articleContract).sort((a, b) => (b.publishedAt || b.date).localeCompare(a.publishedAt || a.date));
@@ -149,7 +150,7 @@ export async function payloadArticles(): Promise<Article[]> {
 export function authorContract(doc: PayloadAuthor): Author {
   return { name: doc.name, slug: doc.slug, role: doc.role || '', bio: doc.bio || '' };
 }
-export async function payloadAuthors(): Promise<Author[]> {
+async function payloadAuthorsRead(): Promise<Author[]> {
   const payload = await contentClient();
   return (await payload.find({ collection: 'authors', overrideAccess: false, depth: 0, pagination: false })).docs.map(authorContract).sort((a, b) => a.name.localeCompare(b.name, 'es'));
 }
@@ -189,7 +190,7 @@ export function identityContract(value: PayloadSpace['identity'], townName: stri
   const filled = Object.entries(identity).some(([key, v]) => key !== 'name' && (Array.isArray(v) ? v.length > 0 : Boolean(v)));
   return filled ? identity : undefined;
 }
-export async function payloadSpaces(): Promise<MunicipalSpace[]> {
+async function payloadSpacesRead(): Promise<MunicipalSpace[]> {
   const payload = await contentClient();
   const result = await payload.find({ collection: 'municipal-spaces', overrideAccess: false, depth: 1, pagination: false, where: { _status: { equals: 'published' } } });
   return result.docs.filter(doc => typeof doc.town === 'object' && doc.town.visible).map(spaceContract);
@@ -203,13 +204,13 @@ export function municipalContract(doc: PayloadMunicipalContent): MunicipalConten
     demo: Boolean(doc.demo), ...(doc.sourceUrl ? { sourceUrl: doc.sourceUrl } : {}),
     ...(image && mediaURL(image) !== '/images/placeholder.svg' ? { image: { url: mediaURL(image), ...(imageSrcSet(image) ? { srcSet: imageSrcSet(image) } : {}), alt: image.alt, credit: image.credit, share: shareImage(image) } } : {}) };
 }
-export async function payloadMunicipalContent(): Promise<MunicipalContent[]> {
+async function payloadMunicipalContentRead(): Promise<MunicipalContent[]> {
   const payload = await contentClient();
   const result = await payload.find({ collection: 'municipal-content', overrideAccess: false, depth: 1, pagination: false, sort: 'id', where: { _status: { equals: 'published' } } });
   return result.docs.filter(doc => typeof doc.space === 'object' && doc.space?._status === 'published').map(municipalContract);
 }
 
-export async function payloadNavigation() {
+async function payloadNavigationRead() {
   const payload = await contentClient();
   const [sections, towns, galleries] = await Promise.all([
     payload.find({ collection: 'sections', overrideAccess: false, pagination: false, sort: 'position' }),
@@ -223,7 +224,7 @@ export async function payloadNavigation() {
 }
 
 /** Fiestas publicadas (lib/fiestas.ts): sin organizador, contacto ni datos de quien las envía. */
-export async function payloadFiestas(): Promise<import('./fiestas').Fiesta[]> {
+async function payloadFiestasRead(): Promise<import('./fiestas').Fiesta[]> {
   const payload = await contentClient();
   const result = await payload.find({ collection: 'festivals', overrideAccess: false, depth: 1, pagination: false, sort: 'startDay', where: { and: [{ _status: { equals: 'published' } }, { dateStatus: { equals: 'confirmada' } }, { startDay: { exists: true } }] } });
   // Solo fiestas publicadas con la fecha confirmada: un borrador o una fiesta del catálogo sin fecha nunca sale en la web.
@@ -247,3 +248,13 @@ export async function payloadLetters(limit?: number) {
   return result.docs.map(doc => ({ id: doc.id, name: `${doc.firstName} ${doc.lastName}`, town: typeof doc.town === 'object' && doc.town ? doc.town.name : '',
     title: doc.title || null, text: doc.text, publishedAt: doc.publishedAt || doc.createdAt }));
 }
+
+// Lecturas públicas compartidas entre visitas y una sola vez por visita (lib/data-cache.ts).
+export const payloadArticles = cachedData('noticias', payloadArticlesRead);
+export const payloadAuthors = cachedData('autores', payloadAuthorsRead);
+export const payloadSpaces = cachedData('espacios', payloadSpacesRead);
+export const payloadMunicipalContent = cachedData('contenido-municipal', payloadMunicipalContentRead);
+export const payloadNavigation = cachedData('navegacion', payloadNavigationRead);
+export const payloadFiestas = cachedData('fiestas', payloadFiestasRead);
+/** «Última hora» tal como está guardada (activeBreakingNews decide si se ve, con la hora de cada visita). */
+export const payloadBreakingNews = cachedData('ultima-hora', async () => (await contentClient()).findGlobal({ slug: 'breaking-news', overrideAccess: false, depth: 0 }).catch(() => null));

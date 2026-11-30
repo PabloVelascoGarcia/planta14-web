@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { sectionHref } from "@/lib/taxonomy";
 import { AdSlot } from "@/components/ad-slot";
 import { AgendaList, getAgendaItems } from "@/components/agenda-list";
@@ -15,7 +15,8 @@ import { frontPage } from "@/lib/front-page";
 import { getMunicipalSpaces } from "@/lib/municipal-content";
 import { fiestaDates, fiestasDaysBefore, getFiestas, madridToday, thisWeek } from "@/lib/fiestas";
 
-export const revalidate = 300;
+// Ya hecha y renovada como mucho cada minuto (y al momento al publicar: cms/revalidate.ts).
+export const revalidate = 60;
 export const metadata = { alternates: { canonical: "/" } };
 
 export default async function Home() {

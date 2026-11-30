@@ -1,6 +1,6 @@
 "use client";
 import { useActionState, useId } from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { subscribe, type SubscribeState } from "@/app/(frontend)/boletin/actions";
 
 const TOWNS = ["Mieres", "Lena", "Aller", "Morcín", "Riosa", "Ribera de Arriba"];

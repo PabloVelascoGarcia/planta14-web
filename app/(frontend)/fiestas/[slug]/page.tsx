@@ -1,7 +1,7 @@
 import { AI_LABEL, AiBadge } from "@/components/article-image";
 import { ImageZoom } from "@/components/image-zoom";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { notFound } from "next/navigation";
 import { FiestaList } from "@/components/fiesta-list";
 import { StatsScope } from "@/components/stats-beacon";
@@ -10,6 +10,11 @@ import { ShareButtons } from "@/components/share-buttons";
 import { fiestaDates, getFiesta, getFiestas, upcoming } from "@/lib/fiestas";
 import { jsonLdScript } from "@/lib/seo";
 import { absoluteUrl, siteUrl } from "@/lib/site-config";
+
+// Ya hecha y renovada en segundo plano (y al momento al publicar: cms/revalidate.ts). Sin direcciones fijadas al
+// compilar: cada una se fabrica en su primera visita y después se sirve hecha.
+export function generateStaticParams() { return []; }
+export const revalidate = 300;
 
 type Props = { params: Promise<{ slug: string }> };
 

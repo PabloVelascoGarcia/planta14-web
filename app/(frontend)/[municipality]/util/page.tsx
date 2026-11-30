@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { notFound } from "next/navigation";
 import { MunicipalMasthead } from "@/components/municipal-masthead";
 import { StatsScope } from "@/components/stats-beacon";
@@ -10,6 +10,11 @@ import { getMunicipalSpace } from "@/lib/municipal-content";
 import { hasTheme, identityStyle } from "@/lib/municipal-identity";
 import { getUtilData } from "@/lib/util";
 import { townName } from "@/lib/util-sources";
+
+// Ya hecha y renovada en segundo plano (y al momento al publicar: cms/revalidate.ts). Sin direcciones fijadas al
+// compilar: cada una se fabrica en su primera visita y después se sirve hecha.
+export function generateStaticParams() { return []; }
+export const revalidate = 120;
 
 // «Útil» de un concejo con espacio municipal activo: el tiempo, puertos, farmacias, servicios, patrimonio, rutas, ayudas
 // y empleo, con las cajas y los «Ver todos». Dentro del espacio municipal (su cabecera, identidad y pestañas). Un

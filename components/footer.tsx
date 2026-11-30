@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { SubscribeForm } from "./subscribe-form";
 import { HideOnPanel } from "./hide-on-panel";
 import { contentSource } from "@/lib/content-source";

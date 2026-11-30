@@ -22,6 +22,7 @@ import { nodemailerAdapter } from '@payloadcms/email-nodemailer';
 import { smtpOptions, testOutboxAdapter } from './cms/email';
 import { withMaintenanceGuard } from './cms/maintenance';
 import { withSpanishLabels } from './cms/labels';
+import { withGlobalRevalidation, withSiteRevalidation } from './cms/revalidate';
 import { es } from '@payloadcms/translations/languages/es';
 
 const baseDir = path.dirname(fileURLToPath(import.meta.url));
@@ -47,8 +48,8 @@ export default buildConfig({
       ayuda: { Component: '/components/cms-help#HelpView', path: '/ayuda' } },
     beforeNavLinks: ['/components/cms-help#CmsHelpLink'] }, importMap: { baseDir, importMapFile: path.resolve(baseDir, 'app/(payload)/cms/importMap.js') } },
   // Solo lectura durante el modo mantenimiento (cms/maintenance.ts).
-  collections: [Users, Media, Articles, Festivals, Letters, Authors, Sections, Tags, Towns, MunicipalSpaces, MunicipalContent, Notifications, Suggestions, Heritage, Routes, MunicipalServices, UtilVisibility, Subscribers, Newsletters, AuditLog, PublicMediaOps].map(withMaintenanceGuard).map(withSpanishLabels),
-  globals: [BreakingNews, Mottos, FooterSettings, Principles, FiestasSettings, LettersSettings, NewsroomSettings],
+  collections: [Users, Media, Articles, Festivals, Letters, Authors, Sections, Tags, Towns, MunicipalSpaces, MunicipalContent, Notifications, Suggestions, Heritage, Routes, MunicipalServices, UtilVisibility, Subscribers, Newsletters, AuditLog, PublicMediaOps].map(withMaintenanceGuard).map(withSpanishLabels).map(withSiteRevalidation),
+  globals: [BreakingNews, Mottos, FooterSettings, Principles, FiestasSettings, LettersSettings, NewsroomSettings].map(withGlobalRevalidation),
   db: postgresAdapter({ pool: { connectionString: settings.databaseURL }, push: false, migrationDir: path.resolve(baseDir, 'cms/migrations') }),
   plugins: [s3Storage({
     enabled: settings.enabled,

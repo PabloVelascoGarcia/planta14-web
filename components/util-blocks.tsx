@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import type { ReactNode } from "react";
 import { UTIL_BOX_LIMIT, UTIL_LINKS, utilCounts, type UtilData } from "@/lib/util";
 import { townName, UTIL_TOWNS, type Cached } from "@/lib/util-sources";

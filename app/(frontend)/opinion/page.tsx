@@ -5,7 +5,8 @@ import { LettersBlock } from "@/components/letters-block";
 import { getLetters, lettersActive } from "@/lib/letters";
 import { contentSource } from "@/lib/content-source";
 
-export const dynamic = "force-dynamic";
+// Ya hecha y renovada en segundo plano (y al momento al publicar: cms/revalidate.ts).
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Opinión",

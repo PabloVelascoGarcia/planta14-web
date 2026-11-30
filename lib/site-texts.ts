@@ -1,4 +1,5 @@
 import { contentSource } from "./content-source";
+import { cachedData } from "./data-cache";
 import { DEFAULT_MOTTOS, DEFAULT_PRINCIPLES, lettersEnabled } from "../cms/site-globals";
 
 // Lemas, enlaces del pie y principios editoriales (ajustes globales del CMS). Sin CMS (demo) o si el ajuste aún no se ha
@@ -7,7 +8,7 @@ import { DEFAULT_MOTTOS, DEFAULT_PRINCIPLES, lettersEnabled } from "../cms/site-
 export type SiteTexts = { underMasthead: string; sideNote: string; footer: string; whatsapp: string | null; letters: boolean };
 const clean = (v: unknown, fallback: string) => typeof v === "string" && v.trim() ? v.trim() : fallback;
 
-export async function getSiteTexts(): Promise<SiteTexts> {
+async function readSiteTexts(): Promise<SiteTexts> {
   const defaults = { underMasthead: DEFAULT_MOTTOS[0], sideNote: DEFAULT_MOTTOS[1], footer: DEFAULT_MOTTOS[2], whatsapp: null, letters: false };
   if (contentSource() !== "payload") return defaults;
   const { contentClient } = await import("./payload-content");
@@ -23,6 +24,9 @@ export async function getSiteTexts(): Promise<SiteTexts> {
   return { underMasthead: pick(mottos?.underMasthead, "lema1"), sideNote: pick(mottos?.sideNote, "lema2"), footer: pick(mottos?.footer, "lema3"),
     whatsapp: /^https:\/\//.test(whatsapp) ? whatsapp : null, letters };
 }
+
+/** Lemas, enlaces del pie y cartas activas, compartidos entre visitas (lib/data-cache.ts). */
+export const getSiteTexts = cachedData("textos", readSiteTexts);
 
 /** Con «Cartas activas» desactivado, /principios no habla de cartas (el apartado sigue en el CMS para cuando vuelvan). */
 const withoutLetters = <T extends { heading: string }>(sections: T[], letters: boolean) => letters ? sections : sections.filter(s => !/^cartas de los lectores/i.test(s.heading.trim()));

@@ -15,8 +15,10 @@ import { BreakingNewsBar } from "@/components/breaking-news-bar";
 import { StatsBeacon } from "@/components/stats-beacon";
 import { activeBreakingNews } from "@/cms/breaking-news";
 
-// Content publication and removal must take effect without stale public page caches.
-export const dynamic = 'force-dynamic';
+// Páginas públicas ya hechas (lib/page-cache-handler.mjs): se renuevan en segundo plano como mucho cada 5 minutos (cada
+// página puede pedir menos) y al momento al publicar, editar, despublicar o borrar (cms/revalidate.ts). Lo que depende
+// de quien mira (CMS, panel, vista previa) lee cookies o cabeceras y se fabrica en cada visita, fuera de la caché.
+export const revalidate = 300;
 
 export function generateMetadata(): Metadata {
   const indexable = isIndexable();
@@ -49,9 +51,9 @@ export default async function RootLayout({
   const navigation = contentSource() === 'payload' ? await (await import('@/lib/payload-content')).payloadNavigation() : {};
   // Las páginas de un espacio municipal ACTIVO llevan su propia cabecera; las de un concejo inactivo son del periódico.
   const municipalSlugs = contentSource() === 'payload' ? (await (await import('@/lib/municipal-content')).getMunicipalSpaces({ activos: true })).map(space => space.id) : undefined;
-  // «Última hora» (CMS): solo con contenido real; caduca sola (la web se pinta en cada petición).
+  // «Última hora» (CMS): solo con contenido real; caduca sola (al renovarse la página, como mucho a los 5 minutos).
   const texts = await (await import('@/lib/site-texts')).getSiteTexts();
-  const breaking = contentSource() === 'payload' ? activeBreakingNews(await (await (await import('@/lib/payload-content')).contentClient()).findGlobal({ slug: 'breaking-news', overrideAccess: false, depth: 0 }).catch(() => null)) : null;
+  const breaking = contentSource() === 'payload' ? activeBreakingNews(await (await import('@/lib/payload-content')).payloadBreakingNews()) : null;
   return (
     <html lang="es">
       {/* RSS de noticias en todas las páginas (los metadatos de cada página sustituyen los «alternates» del layout). */}

@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/link";
 import { hasTheme, identityStyle } from "@/lib/municipal-identity";
 import { useState, type FormEvent } from "react";
 import { MunicipalMasthead } from "./municipal-masthead";

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 
 type AdSlotProps = {
   /** Solo en /publicidad: nombre del formato, para enseñar dónde iría cada anuncio. */

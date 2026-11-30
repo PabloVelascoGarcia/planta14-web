@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { TokenForm } from "../token-form";
 import { unsubscribe } from "../actions";
 
+// Depende de la dirección (?…), de la sesión o de cabeceras: se fabrica en cada visita y nunca entra en la caché.
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = { title: "Darse de baja del boletín", robots: { index: false, follow: false } };
 
 export default async function BajaBoletin({ searchParams }: { searchParams: Promise<{ t?: string }> }) {
