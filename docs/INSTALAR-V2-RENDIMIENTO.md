@@ -192,8 +192,14 @@ bash infra/deploy/aplicar-caddy.sh --env-file infra/.env.production
   (caché, publicar al momento y sin fugas de sesión).
 - **CI:** en verde en `31dc16d` y `9c5261a`, con la nueva comprobación «Caché de páginas públicas (la portada no se
   fabrica en cada visita)», que falla si la portada vuelve a fabricarse en cada visita.
-- **Batería reducida** (despliegue, unitarias, tipos, lint, compilación, instalación, preproducción, configuración de
-  pruebas, imagen y e2e de staging): en curso; se anota aquí al terminar.
+- **Batería reducida**, toda superada:
+  - ensayo de despliegue de producción (`production-deploy-test.sh`); los dos «FALLO: /api/health» del registro son
+    los fallos provocados a propósito para probar la vuelta atrás;
+  - unitarias, tipos, lint (0 errores) y compilación, más la comprobación de la caché de páginas;
+  - instalación, shellcheck, modo preproducción y configuración de pruebas.planta14.com;
+  - imagen y e2e de staging;
+  - ningún volumen de Docker nuevo.
+- **Memoria al compilar:** pico de 1,78 GB, frente a 1,85 GB en el encargo anterior.
 
 ## Dudas resueltas por prudencia
 
