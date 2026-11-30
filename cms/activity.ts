@@ -122,7 +122,7 @@ export const auditAfterChange: CollectionAfterChangeHook = async ({ collection, 
   const before = operation === 'update' && versioned ? (req.context[stateKey(collection.slug, doc.id)] as MainState | null) ?? null : null;
   const after = versioned ? await mainState(req, collection.slug, doc.id) : null;
   const action = versioned ? actionFor(before, after, operation) : operation;
-  await audit(req.payload, req, { action, collection: collection.slug, doc, reason: action === 'withdraw' ? doc.withdrawal?.reason : null });
+  await audit(req.payload, req, { action, collection: collection.slug, doc, reason: action === 'withdraw' ? doc.withdrawal?.reason : (typeof req.context.auditReason === 'string' ? req.context.auditReason : null) });
   if (collection.slug === 'municipal-content' && action === 'publish' && req.user?.collection === 'users' && req.user.role === 'municipal') {
     const spaceID = relationID(doc.space);
     const space = spaceID ? await req.payload.findByID({ collection: 'municipal-spaces', id: spaceID, depth: 0, overrideAccess: true, req }) : null;

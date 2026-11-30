@@ -24,7 +24,7 @@ export function previewArticle(doc: Record<string, unknown>): Article {
     comarca: (str(town?.comarca) || "Caudal") as Comarca, concejo: str(town?.name) || "Concejo sin elegir", topic: str(section?.name) || "Sección sin elegir",
     status: "draft", publishedAt: str(doc.publishedAt) || str(doc.date), ...(bodyRich ? { bodyRich } : {}),
     ...(concejos.length ? { concejos: [str(town?.name), ...concejos] } : {}), ...(topics.length ? { topics: [str(section?.name), ...topics] } : {}), ...(tags.length ? { tags } : {}),
-    ...(doc.imagePoster ? { imagePoster: true } : {}), ...(focus ? { imageFocus: focus } : {}), ...(image?.imageKind === "ia" ? { imageAI: true } : {}),
+    ...(doc.imagePoster ? { imagePoster: true } : {}), ...(focus ? { imageFocus: focus } : {}), ...(image?.imageKind === "ia" ? { imageAI: true } : {}), ...(image?.imageKind === "grafico" ? { imageGraphic: true } : {}),
     ...(image && Number(image.width) && Number(image.height) ? { imageWidth: Number(image.width), imageHeight: Number(image.height) } : {}),
   };
 }
@@ -35,7 +35,7 @@ function previewBlocks(value: unknown): unknown {
     const m = rel(v as Related);
     if (!m) return null;
     const url = str(m.publicURL) || str((m.sizes as Record<string, { url?: string }> | undefined)?.hero?.url) || str(m.url);
-    return url ? { url, alt: str(m.alt), credit: str(m.credit), width: Number(m.width) || undefined, height: Number(m.height) || undefined, ai: m.imageKind === "ia" } : null;
+    return url ? { url, alt: str(m.alt), credit: str(m.credit), width: Number(m.width) || undefined, height: Number(m.height) || undefined, ai: m.imageKind === "ia", graphic: m.imageKind === "grafico" } : null;
   };
   const walk = (node: Record<string, unknown>): Record<string, unknown> => {
     const f = node.fields as Record<string, unknown> | undefined;

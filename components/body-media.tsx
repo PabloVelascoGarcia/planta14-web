@@ -1,27 +1,30 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AI_LABEL, AiBadge, imageSizes } from "@/components/article-image";
+import { AI_LABEL, AiBadge, creditPrefix, imageSizes } from "@/components/article-image";
+import { ImageZoom } from "@/components/image-zoom";
 
 // Imágenes dentro del texto de una noticia: bloque «Imagen» (con «Mostrar entera» para carteles) y bloque «Galería»
 // (cuadrícula; al pulsar, en grande, con flechas, teclado y deslizando en el móvil). Las imágenes llegan ya resueltas a
 // su copia pública (lib/payload-content.ts → resolveBodyBlocks).
 
-export type BodyImage = { url: string; srcSet?: string; alt: string; credit: string; width?: number; height?: number; focus?: string; ai?: boolean };
+export type BodyImage = { url: string; srcSet?: string; alt: string; credit: string; width?: number; height?: number; focus?: string; ai?: boolean; graphic?: boolean };
 type Item = { image: BodyImage; caption: string; credit: string };
 
-function Caption({ caption, credit, ai }: { caption: string; credit: string; ai?: boolean }) {
-  return <>{caption}{ai ? <> <strong data-ai-caption>{AI_LABEL}.</strong></> : null}{credit ? <> <span className="credit">{ai ? "Autoría" : "Foto"}: {credit}</span></> : null}</>;
+function Caption({ caption, credit, ai, graphic }: { caption: string; credit: string; ai?: boolean; graphic?: boolean }) {
+  return <>{caption}{ai ? <> <strong data-ai-caption>{AI_LABEL}.</strong></> : null}{credit ? <> <span className="credit">{creditPrefix({ ai, graphic })}: {credit}</span></> : null}</>;
 }
 
 export function BodyImageFigure({ image, caption, credit, poster }: Item & { poster?: boolean }) {
   const whole = poster || Boolean(image.width && image.height && image.height > image.width);
+  const frame = <div className="body-figure-frame" style={{ position: "relative" }}>
+    <img src={image.url} srcSet={image.srcSet} sizes={image.srcSet ? imageSizes.article : undefined} alt={image.alt} loading="lazy" decoding="async"
+      width={image.width ?? 1600} height={image.height ?? 1000} {...(whole ? { "data-image-whole": "" } : {})} />
+    {image.ai ? <AiBadge /> : null}
+  </div>;
   return <figure className={`body-figure${whole ? " is-whole" : ""}`} data-body-image>
-    <div className="body-figure-frame" style={{ position: "relative" }}>
-      <img src={image.url} srcSet={image.srcSet} sizes={image.srcSet ? imageSizes.article : undefined} alt={image.alt} loading="lazy" decoding="async"
-        width={image.width ?? 1600} height={image.height ?? 1000} {...(whole ? { "data-image-whole": "" } : {})} />
-      {image.ai ? <AiBadge /> : null}
-    </div>
-    <figcaption><Caption caption={caption} credit={credit} ai={image.ai} /></figcaption>
+    {/* Carteles, gráficos e imágenes «Mostrar entera»: al pulsar, completas en grande. */}
+    {poster || image.graphic ? <ImageZoom src={image.url} srcSet={image.srcSet} alt={image.alt}>{frame}</ImageZoom> : frame}
+    <figcaption><Caption caption={caption} credit={credit} ai={image.ai} graphic={image.graphic} /></figcaption>
   </figure>;
 }
 
@@ -72,7 +75,7 @@ export function BodyGallery({ images }: { images: Item[] }) {
         {current.image.ai ? <AiBadge /> : null}
         <button type="button" className="lightbox-next" onClick={() => go(1)} aria-label="Imagen siguiente" data-lightbox-next>›</button>
       </div>
-      <p className="lightbox-caption"><Caption caption={current.caption} credit={current.credit} ai={current.image.ai} /></p>
+      <p className="lightbox-caption"><Caption caption={current.caption} credit={current.credit} ai={current.image.ai} graphic={current.image.graphic} /></p>
     </div> : null}
   </div>;
 }

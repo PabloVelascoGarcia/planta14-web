@@ -3,10 +3,11 @@ import { sectionHref } from "@/lib/taxonomy";
 import { AdSlot } from "@/components/ad-slot";
 import { AgendaList, getAgendaItems } from "@/components/agenda-list";
 import { ArticleCard } from "@/components/article-card";
-import { ArticleImage } from "@/components/article-image";
+import { ArticleImage, creditPrefix } from "@/components/article-image";
 import { Newsletter } from "@/components/newsletter";
 import { SectionHeading } from "@/components/section-heading";
 import { getArticles } from "@/lib/cms";
+import { jsonLdScript, organizationJsonLd } from "@/lib/seo";
 import { territories } from "@/lib/mock-data";
 import { slugify } from "@/lib/utils";
 import { contentSource } from "@/lib/content-source";
@@ -38,6 +39,7 @@ export default async function Home() {
 
   return (
     <div className="pb-10">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(organizationJsonLd()) }} />
       <section className={`container-p14 front-opening${latest.length ? "" : " front-opening--solo"}`}>
         <article className="lead-story" data-block="principal">
           <div className="flex items-center gap-3 editorial-kicker"><Link href={`/concejo/${slugify(mainArticle.concejo)}`}>{mainArticle.concejo}</Link><span aria-hidden="true">/</span><Link href={sectionHref(mainArticle.topic)} data-main-section>{mainArticle.topic}</Link></div>
@@ -46,7 +48,7 @@ export default async function Home() {
           <Link href={`/noticia/${mainArticle.slug}`} className="lead-image" aria-label={`Leer: ${mainArticle.title}`}>
             <ArticleImage article={mainArticle} sizes="lead" priority width={1400} height={788} />
           </Link>
-          {mainArticle.imageCredit ? <p className="mt-2 text-[10px] text-steel">Fotografía: {mainArticle.imageCredit}</p> : null}
+          {mainArticle.imageCredit ? <p className="mt-2 text-[10px] text-steel">{creditPrefix({ ai: mainArticle.imageAI, graphic: mainArticle.imageGraphic }, "Fotografía")}: {mainArticle.imageCredit}</p> : null}
           <div className="lead-byline"><span>{mainArticle.author}</span><Link href={`/noticia/${mainArticle.slug}`}>Leer la historia <span aria-hidden="true">↗</span></Link></div>
         </article>
         {latest.length ? <aside className="opening-sidebar" data-block="en-portada">

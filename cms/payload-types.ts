@@ -233,13 +233,15 @@ export interface Author {
   createdAt: string;
 }
 /**
+ * Busca por texto alternativo, autoría o crédito y titular de los derechos.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
  */
 export interface Media {
   id: number;
   /**
-   * «Ilustración generada con IA» lleva siempre el rótulo «Ilustración generada con IA» junto a la imagen y en su pie; no se puede quitar ni cambiar después a fotografía. Su uso lo decide la dirección.
+   * Cartel o gráfico: carteles, programas o gráficos, también si el organizador los hizo con IA. No llevan rótulo de IA. Ilustración generada con IA: imágenes que podrían tomarse por reales o que Planta 14 publica como ilustración; llevan siempre el rótulo «Ilustración generada con IA» junto a la imagen y en su pie. Lo decide cada redactor según la norma del manual. Una vez guardada como IA, solo la administración puede cambiar el tipo.
    */
   imageKind?: ('foto' | 'grafico' | 'ia') | null;
   /**
@@ -255,13 +257,13 @@ export interface Media {
    */
   sourceURL?: string | null;
   /**
-   * Obligatorio. Quién tiene los derechos: Planta 14, la persona que hizo la foto, una agencia, un ayuntamiento…
+   * Obligatorio. Quién tiene los derechos: Planta 14, la persona que hizo la foto, una agencia, un ayuntamiento… En carteles y material de difusión, el organizador o la institución que lo difunde.
    */
   rightsHolder?: string | null;
   /**
-   * Obligatorio. Propia: hecha por Planta 14. Con licencia: p. ej. Creative Commons. Cedida: con permiso de su autor. Institucional: de una administración.
+   * Obligatorio. Propia: hecha por Planta 14. Con licencia: p. ej. Creative Commons. Cedida: con permiso de su autor. Institucional: de una administración. Material de difusión: carteles, notas de prensa e imágenes facilitadas por organizadores o instituciones para su difusión.
    */
-  rightsType?: ('propia' | 'licencia' | 'autorización' | 'institucional') | null;
+  rightsType?: ('propia' | 'licencia' | 'autorización' | 'institucional' | 'difusion') | null;
   /**
    * Se pone en «Publicable» al marcar la declaración de derechos. «Solo demostración» no se puede publicar.
    */

@@ -102,8 +102,17 @@ export const Users: CollectionConfig = {
   }],
 };
 
+/** Tipos de imagen. Un cartel es cartel, lo haya hecho quien lo haya hecho (a mano o con IA): no lleva rótulo de IA. */
+export const KIND_LABEL: Record<string, string> = { foto: 'Fotografía', grafico: 'Cartel o gráfico', ia: 'Ilustración generada con IA' };
+
 export const Media: CollectionConfig = {
   slug: 'media',
+  // Biblioteca de imágenes (también archivo de fotos propias): búsqueda por texto alternativo, crédito y titular; filtros
+  // rápidos por tipo de imagen, tipo de derechos y «sin usar»; las más recientes primero.
+  defaultSort: '-createdAt',
+  admin: { listSearchableFields: ['alt', 'credit', 'rightsHolder'], defaultColumns: ['filename', 'alt', 'imageKind', 'rightsType', 'credit', 'createdAt'],
+    description: 'Busca por texto alternativo, autoría o crédito y titular de los derechos.',
+    components: { beforeListTable: ['/components/cms-media-filters#MediaFilters'] } },
   access: {
     create: ({ req }) => editorialUser({ req }) || municipalSpaceOf(req) !== null,
     read: readMedia,
@@ -168,9 +177,12 @@ export const Media: CollectionConfig = {
         if (req.user?.collection !== 'users' || req.user.role !== 'admin') throw new APIError('Solo la administración puede declarar los derechos de esta imagen', 403);
         data.rightsDeclaration = { declared: true, statement: adminDeclaration.statement, declaredBy: req.user.id, declaredAt: new Date().toISOString() };
       }
-      // «Ilustración generada con IA»: una vez guardada así, no se puede convertir en fotografía ni en otro tipo (el rótulo
-      // no se puede quitar). Si fue un error, se sube el archivo de nuevo.
-      if (originalDoc?.imageKind === 'ia' && data.imageKind !== undefined && data.imageKind !== 'ia') throw new APIError('Esta imagen está marcada como «Ilustración generada con IA» y no se puede cambiar a otro tipo. Si fue un error, súbela de nuevo.', 400, undefined, true);
+      // «Ilustración generada con IA»: la redacción no puede quitarle ese tipo (el rótulo no se puede quitar). Solo la
+      // administración puede cambiarlo (p. ej. un cartel marcado por error como IA), y queda en Auditoría con el cambio.
+      if (originalDoc?.imageKind === 'ia' && data.imageKind !== undefined && data.imageKind !== 'ia') {
+        if (req.user?.collection !== 'users' || req.user.role !== 'admin') throw new APIError('Esta imagen está marcada como «Ilustración generada con IA» y solo la administración puede cambiar su tipo.', 403, undefined, true);
+        req.context.auditReason = `Tipo de imagen cambiado por la administración: de «${KIND_LABEL.ia}» a «${KIND_LABEL[String(data.imageKind)] ?? data.imageKind}».`;
+      }
       const next = { ...originalDoc, ...data };
       if (!next.rightsHolder || !next.rightsType) throw new APIError('Indica titular y tipo de derechos de la imagen', 400);
       if (next.rightsScope !== 'publicable' && (originalDoc?.publishedUses ?? 0) > 0) throw new APIError('Despublica el contenido antes de retirar los derechos', 400);
@@ -193,15 +205,17 @@ export const Media: CollectionConfig = {
   upload: { disableLocalStorage: true, focalPoint: true, crop: true, mimeTypes: ['image/jpeg', 'image/png', 'image/webp'], imageSizes: [{ name: 'card', width: 800 }, { name: 'hero', width: 1600 }] },
   fields: [
     { name: 'imageKind', label: 'Tipo de imagen', type: 'select', defaultValue: 'foto',
-      options: [{ value: 'foto', label: 'Fotografía' }, { value: 'grafico', label: 'Gráfico, cartel o ilustración (hecho por personas)' }, { value: 'ia', label: 'Ilustración generada con IA' }],
-      admin: { description: '«Ilustración generada con IA» lleva siempre el rótulo «Ilustración generada con IA» junto a la imagen y en su pie; no se puede quitar ni cambiar después a fotografía. Su uso lo decide la dirección.' } },
+      options: Object.entries(KIND_LABEL).map(([value, label]) => ({ value, label })),
+      admin: { description: '«Cartel o gráfico»: Carteles, programas o gráficos, también si el organizador los hizo con IA. No llevan rótulo de IA. «Ilustración generada con IA»: imágenes que podrían tomarse por reales o que Planta 14 publica como ilustración; llevan siempre el rótulo «Ilustración generada con IA» junto a la imagen y en su pie. Lo decide cada redactor según la norma del manual. Una vez guardada como IA, solo la administración puede cambiar el tipo.' } },
     { name: 'alt', type: 'text', required: true, admin: { description: 'Qué se ve en la foto, para quien no puede verla (lectores de pantalla y buscadores).' } },
-    { name: 'credit', type: 'text', required: true, admin: { description: 'Autor o autora de la foto, tal como debe aparecer: «Foto: …».' } },
+    // Con «Cartel o gráfico», la autoría es la procedencia (quién lo difunde u organiza) y en la web sale «Cartel: …».
+    { name: 'credit', type: 'text', required: true, admin: { description: 'Autor o autora de la foto, tal como debe aparecer: «Foto: …».',
+      components: { Label: '/components/cms-media-fields#CreditLabel', Description: '/components/cms-media-fields#CreditDescription' } } },
     { name: 'sourceURL', type: 'text', admin: { description: 'Opcional: enlace a la foto original si viene de otra web (por ejemplo, su ficha en Wikimedia Commons).' } },
     // Nullable for existing phase-1 records; creation hook requires explicit provenance.
-    { name: 'rightsHolder', label: 'Titular de los derechos', type: 'text', admin: { description: 'Obligatorio. Quién tiene los derechos: Planta 14, la persona que hizo la foto, una agencia, un ayuntamiento…' } },
-    { name: 'rightsType', label: 'Tipo de derechos', type: 'select', options: ['propia', 'licencia', 'autorización', 'institucional'],
-      admin: { description: 'Obligatorio. Propia: hecha por Planta 14. Con licencia: p. ej. Creative Commons. Cedida: con permiso de su autor. Institucional: de una administración.' } },
+    { name: 'rightsHolder', label: 'Titular de los derechos', type: 'text', admin: { description: 'Obligatorio. Quién tiene los derechos: Planta 14, la persona que hizo la foto, una agencia, un ayuntamiento… En carteles y material de difusión, el organizador o la institución que lo difunde.' } },
+    { name: 'rightsType', label: 'Tipo de derechos', type: 'select', options: ['propia', 'licencia', 'autorización', 'institucional', 'difusion'],
+      admin: { description: 'Obligatorio. Propia: hecha por Planta 14. Con licencia: p. ej. Creative Commons. Cedida: con permiso de su autor. Institucional: de una administración. Material de difusión: carteles, notas de prensa e imágenes facilitadas por organizadores o instituciones para su difusión.' } },
     { name: 'rightsScope', label: 'Ámbito', type: 'select', required: true, defaultValue: 'demo', options: ['demo', 'publicable'],
       admin: { condition: (data, _s, { user }) => Boolean(data?.id) || user?.role === 'admin', description: 'Se pone en «Publicable» al marcar la declaración de derechos. «Solo demostración» no se puede publicar.' } },
     // Declaración de la redacción al subir una foto (no se guarda como tal: queda en «Declaración de derechos»).

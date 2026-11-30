@@ -136,7 +136,7 @@ biblioteca tiene fotos de paisaje de los concejos, cada una con su crédito, lis
 
 - **Texto alternativo:** qué se ve en la foto;
 - **Autoría o crédito:** cómo debe firmarse;
-- **Titular** y **Tipo de derechos** (propia, con licencia, cedida, institucional);
+- **Titular** y **Tipo de derechos** (propia, con licencia, cedida, institucional o material de difusión);
 - la casilla **«Declaro que Planta 14 tiene derecho a publicar esta imagen…»**. Sin ella, la noticia no se puede
   publicar con esa foto.
 
@@ -174,6 +174,21 @@ completa dentro de su hueco, sin cortar el texto del cartel.
 En **Fiestas**, el cartel se muestra entero **por defecto** (la casilla viene marcada). Desmárcala solo si es una foto
 que se puede encuadrar.
 
+### Carteles y material de terceros
+
+**Un cartel es un cartel**, lo haya hecho quien lo haya hecho, a mano o con inteligencia artificial: **no lleva el
+rótulo de IA**. Lo mismo los programas de fiestas y los gráficos que difunden organizadores e instituciones. Al subirlo:
+
+- **Tipo de imagen:** **Cartel o gráfico**.
+- **Procedencia** (en lugar de «Autoría o crédito»): quién lo difunde u organiza, por ejemplo «Comisión de fiestas de
+  Santa Lucía». En la web sale **«Cartel: Comisión de fiestas de Santa Lucía»**.
+- **Titular de los derechos:** el organizador o la institución, sin más.
+- **Tipo de derechos:** **Material de difusión** (carteles, notas de prensa e imágenes facilitadas para su difusión).
+
+Los carteles, los gráficos y las imágenes con **Mostrar entera** se pueden **ver en grande**: en la noticia, en la
+ficha de la fiesta y en las galerías, al pulsar la imagen se abre completa sobre la página. Se cierra con la **X**, con
+la tecla **Escape** o pulsando fuera de la imagen.
+
 ### Sin foto: plantillas de Planta 14
 
 Si no tienes foto, en **Contenido → Sin foto: plantilla de Planta 14** elige con un clic una de las plantillas gráficas
@@ -195,16 +210,32 @@ Se pueden usar, pero **poco**. La norma:
   concreto.
 - **Nunca personas reales reconocibles**, ni lugares o hechos reales presentados como si fueran una fotografía.
 - **Siempre** con el tipo **Ilustración generada con IA**, para que salga el rótulo, como exige la normativa europea.
+- **Recreaciones de proyectos** que difunde una institución (por ejemplo, la futura pista de skate de un
+  ayuntamiento): llevan el rótulo de IA y un pie del tipo «Recreación del proyecto de la pista de skate de Masgaín
+  difundida por el Ayuntamiento de Lena».
+- Los **carteles** hechos con IA por un organizador no entran aquí: son **Cartel o gráfico**, sin rótulo (apartado
+  anterior).
 - No hace falta pedir permiso antes: **decide cada redactor**.
 
 Al subirla, en la imagen elige **Tipo de imagen → Ilustración generada con IA**. Entonces la web muestra **siempre** el rótulo «Ilustración generada con IA» encima de la imagen y en su pie (también en las tarjetas,
-las galerías y la imagen para redes). No se puede quitar ni ocultar, nunca se presenta como «Fotografía» y, una vez
-guardada así, no se puede cambiar a fotografía: si fue un error, hay que subir el archivo de nuevo.
+las galerías y la imagen para redes). No se puede quitar ni ocultar y nunca se presenta como «Fotografía». Una vez
+guardada así, la redacción no puede cambiarle el tipo: si fue un error, avisa a la administración, que sí puede
+corregirlo.
 
 ![Tipo de imagen](img/manual-redaccion/06-imagen-tipo.png)
 ![Ilustración con su rótulo](img/manual-redaccion/18-ilustracion-ia.png)
 
-Los otros tipos son **Fotografía** (por defecto) y **Gráfico, cartel o ilustración** hecho por personas.
+Los otros tipos son **Fotografía** (por defecto) y **Cartel o gráfico** (carteles, programas o gráficos de terceros,
+también si el organizador los hizo con IA).
+
+### La biblioteca de imágenes: fotos de archivo
+
+En **Imágenes** puedes buscar por texto alternativo, autoría o crédito y titular, y filtrar arriba por **tipo de
+imagen**, **tipo de derechos** y **sin usar en ninguna publicación**. Las más recientes salen primero.
+
+Para encontrar después tus fotos de archivo, escribe en el **texto alternativo** qué se ve, dónde y, si importa,
+cuándo: «Pozo Santa Bárbara en Turón, castillete al atardecer, 2026». Y en **Autoría o crédito**, siempre el
+nombre de quien la hizo.
 
 ## 8. Multimedia
 
@@ -255,7 +286,13 @@ Este apartado solo lo ve la administración.
   (redactor)») firman como **El Director**.
 - **Etiquetas:** solo la administración puede **borrar** una etiqueta (la redacción puede crearlas y corregirlas).
 - **Imágenes hechas con IA:** las decide cada redactor, con la norma del apartado de fotos (poco, solo como
-  ilustración y siempre con su tipo).
+  ilustración y siempre con su tipo). Solo la administración puede **cambiar el tipo** de una imagen guardada como IA
+  (por ejemplo, un cartel marcado por error): abre la imagen, cambia **Tipo de imagen** y guarda. El cambio queda en
+  **Auditoría** con quién y cuándo.
+- **Fuentes externas de «Útil»** (AEMET, 112, BDNS, BOE y DGT): si una lleva más de 24 horas fallando, sale un aviso
+  en el inicio del CMS y una línea en tu resumen de las 8:00 (solo para la administración). Si dice que **la clave ha
+  caducado o no es válida**, es la de AEMET, que caduca cada 3 meses: pide una nueva en su web de datos abiertos y
+  cámbiala en el servidor.
 - **Campos internos:** el identificador de origen, la procedencia y el lote de la noticia, y los datos internos de
   imágenes, fiestas, patrimonio, rutas y servicios (identificadores de importación y datos de la copia pública de cada
   imagen) solo los ve la administración.

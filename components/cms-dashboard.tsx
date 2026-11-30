@@ -23,6 +23,11 @@ export async function CmsDashboard({ payload, user }: { payload: Payload; user?:
       return payload.count({ collection: "notifications", overrideAccess: true, where: { and: [pendingInbox, { town: { in: covered.concat(0) } }] } });
     })(),
   ]);
+  // Fuentes externas de «Útil» que llevan más de 24 horas fallando: aviso solo para la administración.
+  const failing = user.role === "admin" ? await (async () => {
+    const { failingSources, failingSourceLine } = await import("@/lib/util-sources");
+    return (await failingSources().catch(() => [])).map(s => ({ ...s, line: failingSourceLine(s) }));
+  })() : [];
   const list = "/cms/collections/articles";
   const links: { href: string; title: string; text: string; value?: number; id: string }[] = [
     { id: "nueva", href: `${list}/create`, title: "Nueva noticia", text: "Escribe y publica, o guarda como borrador." },
@@ -40,6 +45,11 @@ export async function CmsDashboard({ payload, user }: { payload: Payload; user?:
   return <section data-cms-dashboard={user.role} style={{ marginBottom: 32 }}>
     <h2 style={{ margin: "0 0 4px" }}>Hola{user.name ? `, ${user.name}` : ""}</h2>
     <p style={{ margin: "0 0 16px", opacity: 0.75 }}>Accesos directos de Planta 14.</p>
+    {failing.length ? <div role="alert" data-failing-sources style={{ margin: "0 0 16px", padding: "12px 16px", border: "1px solid var(--theme-error-500)", borderRadius: 6, background: "var(--theme-error-50)" }}>
+      <strong>Fuentes externas de «Útil» que llevan más de 24 horas fallando</strong>
+      <ul style={{ margin: "6px 0 0", paddingLeft: 18 }}>{failing.map(s => <li key={s.key} data-failing-source={s.key}>{s.line}</li>)}</ul>
+      <p style={{ margin: "6px 0 0", fontSize: 13, opacity: 0.8 }}>La web sigue enseñando el último dato bueno o un aviso. {failing.some(s => s.keyProblem) ? "Para la clave de AEMET, pide una nueva en opendata.aemet.es y cámbiala en el servidor (AEMET_API_KEY). " : ""}Solo lo ve la administración.</p>
+    </div> : null}
     <div style={{ display: "grid", gap: 12, gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))" }}>
       {links.map(link => <a key={link.id} href={link.href} style={card} data-dashboard-link={link.id}>
         {link.value !== undefined ? <span style={count}>{link.value}</span> : null}

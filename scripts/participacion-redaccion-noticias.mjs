@@ -87,7 +87,7 @@ export async function run(ctx) {
 
   // --- 5 y 10. Imagen y galería en el texto; ilustración generada con IA.
   const ai = await image(1600, 1000, { imageKind: 'ia' });
-  await assert.rejects(payload.update({ collection: 'media', id: ai.id, ...editor, data: { imageKind: 'foto' } }), /no se puede cambiar/, 'an AI illustration can never become a photograph');
+  await assert.rejects(payload.update({ collection: 'media', id: ai.id, ...editor, data: { imageKind: 'foto' } }), /solo la administración/, 'the newsroom can never turn an AI illustration into a photograph');
   const g = [await image(1600, 1000), await image(1600, 1000), await image(1000, 1500)];
   const withGallery = await article({ title: 'Galería del descenso del Nalón', section: deportes.id,
     body: body(text('Antes de la galería.'), block({ blockType: 'imagen', image: ai.id, caption: 'Recreación del puente', credit: '' }),

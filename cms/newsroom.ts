@@ -175,15 +175,25 @@ export async function sendDailyDigests(payload: Payload, now = new Date()) {
   ]);
   const site = (await import('../lib/site-config')).siteUrl.replace(/\/$/, '');
   const { municipalTypeLabels } = await import('./activity');
-  for (const user of newsroom(towns)) {
+  // Fuentes de «Útil» con más de 24 horas fallando: una línea solo en el resumen de la administración.
+  const { failingSources, failingSourceLine } = await import('../lib/util-sources');
+  const failing = (await failingSources().catch(() => [])).map(failingSourceLine);
+  // Destinatarios: los responsables de concejo y, si hay fuentes caídas, también las cuentas de administración.
+  const recipients = newsroom(towns);
+  if (failing.length) {
+    const admins = await payload.find({ collection: 'users', overrideAccess: true, pagination: false, depth: 0, where: { role: { equals: 'admin' } } });
+    for (const a of admins.docs as unknown as NewsroomUser[]) if (!recipients.some(r => r.id === a.id)) recipients.push(a);
+  }
+  for (const user of recipients) {
     if (user.dailyDigest === false || isAway(user, day)) continue;
+    const sourceLines = user.role === 'admin' ? failing : [];
     const mine = new Set(townsCoveredBy(towns, user.id, day).map(t => t.id));
     const pubs = publications.docs.filter(n => {
       const space = spaces.docs.find(s => s.id === relationID(n.space));
       return space && mine.has(relationID(space.town)!) && typeof n.content === 'object' && n.content && n.content._status === 'published' && !n.content.withdrawal?.withdrawn;
     });
     const todo = pending.docs.filter(n => mine.has(relationID(n.town) ?? -1));
-    if (!pubs.length && !todo.length) continue;
+    if (!pubs.length && !todo.length && !sourceLines.length) continue;
     const pubLines = pubs.map(n => {
       const c = n.content as { id: number; title: string; type: string };
       const space = spaces.docs.find(s => s.id === relationID(n.space))!;
@@ -193,8 +203,9 @@ export async function sendDailyDigests(payload: Payload, now = new Date()) {
     const text = `Hola${user.name ? `, ${user.name}` : ''}:\n\n` +
       (pubLines.length ? `Publicado por los ayuntamientos de tus concejos (últimas 24 horas):\n${pubLines.join('\n')}\n\n` : '') +
       (todoLines.length ? `Pendiente en la bandeja:\n${todoLines.join('\n')}\n\n` : '') +
+      (sourceLines.length ? `Solo para la administración. Fuentes externas de «Útil» con más de 24 horas fallando:\n${sourceLines.map(l => `- ${l}`).join('\n')}\n\n` : '') +
       `Bandeja: ${inboxURL()}\nPara no recibir este resumen, desmárcalo en tu perfil del CMS («Avisos y resumen»).\n\n— Planta 14`;
-    const parts = [pubs.length ? `${pubs.length} ${pubs.length === 1 ? 'publicación municipal' : 'publicaciones municipales'}` : '', todo.length ? `${todo.length} pendiente${todo.length === 1 ? '' : 's'}` : ''].filter(Boolean);
+    const parts = [pubs.length ? `${pubs.length} ${pubs.length === 1 ? 'publicación municipal' : 'publicaciones municipales'}` : '', todo.length ? `${todo.length} pendiente${todo.length === 1 ? '' : 's'}` : '', sourceLines.length ? `${sourceLines.length} fuente${sourceLines.length === 1 ? '' : 's'} externa${sourceLines.length === 1 ? '' : 's'} sin responder` : ''].filter(Boolean);
     try {
       await payload.sendEmail({ to: user.email, subject: `Planta 14, resumen del día: ${parts.join(' y ')}`, text });
       sent.push({ email: user.email, publications: pubs.length, pending: todo.length });

@@ -1,4 +1,7 @@
 import { CmsNotifyToggle as CmsNotifyToggle_301372c1590d7e7bdca1946f8c88dad1 } from '../../../components/cms-notify-toggle'
+import { CreditLabel as CreditLabel_b5db72545929a91d62a08eeba30be13b } from '../../../components/cms-media-fields'
+import { CreditDescription as CreditDescription_b5db72545929a91d62a08eeba30be13b } from '../../../components/cms-media-fields'
+import { MediaFilters as MediaFilters_af75bfc5cf8dfb44f577bbc4c32e1a85 } from '../../../components/cms-media-filters'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { RscEntryLexicalField as RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { LexicalDiffComponent as LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
@@ -31,6 +34,9 @@ import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc056
 /** @type import('payload').ImportMap */
 export const importMap = {
   "/components/cms-notify-toggle#CmsNotifyToggle": CmsNotifyToggle_301372c1590d7e7bdca1946f8c88dad1,
+  "/components/cms-media-fields#CreditLabel": CreditLabel_b5db72545929a91d62a08eeba30be13b,
+  "/components/cms-media-fields#CreditDescription": CreditDescription_b5db72545929a91d62a08eeba30be13b,
+  "/components/cms-media-filters#MediaFilters": MediaFilters_af75bfc5cf8dfb44f577bbc4c32e1a85,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalField": RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#LexicalDiffComponent": LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e,

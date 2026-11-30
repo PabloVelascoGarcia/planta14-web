@@ -27,6 +27,8 @@ import * as migration_20261106_214802_redaccion from './20261106_214802_redaccio
 import * as migration_20261123_132459_redaccion_imagenes from './20261123_132459_redaccion_imagenes';
 import * as migration_20261123_194605_firma_fija from './20261123_194605_firma_fija';
 import * as migration_20261125_182900_pie_foto_principal from './20261125_182900_pie_foto_principal';
+import * as migration_20261130_140645_material_difusion from './20261130_140645_material_difusion';
+import * as migration_20261130_150000_fuentes_caidas from './20261130_150000_fuentes_caidas';
 
 export const migrations = [
   {
@@ -172,6 +174,16 @@ export const migrations = [
   {
     up: migration_20261125_182900_pie_foto_principal.up,
     down: migration_20261125_182900_pie_foto_principal.down,
-    name: '20261125_182900_pie_foto_principal'
+    name: '20261125_182900_pie_foto_principal',
+  },
+  {
+    up: migration_20261130_140645_material_difusion.up,
+    down: migration_20261130_140645_material_difusion.down,
+    name: '20261130_140645_material_difusion',
+  },
+  {
+    up: migration_20261130_150000_fuentes_caidas.up,
+    down: migration_20261130_150000_fuentes_caidas.down,
+    name: '20261130_150000_fuentes_caidas',
   },
 ];

@@ -41,7 +41,9 @@ export async function fetchSource(url: string, init: RequestInit = {}, timeoutMs
   if (!response.ok) {
     const after = Number(response.headers.get("retry-after"));
     await response.body?.cancel().catch(() => undefined);
-    throw new SourceError(`HTTP ${response.status} en ${new URL(url).host}`, response.status, Number.isFinite(after) && after > 0 ? after * 1000 : null);
+    // 401/403: la fuente rechaza la clave (p. ej. la de AEMET, que caduca cada 3 meses).
+    const keyProblem = response.status === 401 || response.status === 403;
+    throw new SourceError(`${keyProblem ? "La clave ha caducado o no es válida: " : ""}HTTP ${response.status} en ${new URL(url).host}`, response.status, Number.isFinite(after) && after > 0 ? after * 1000 : null);
   }
   return response;
 }
@@ -88,7 +90,7 @@ export async function refreshSource(def: SourceDefinition) {
     try {
       const value = await def.fetch(previous?.value ?? null);
       await payload.db.drizzle.execute(sql`INSERT INTO external_cache (key, value, fetched_at, checked_at, error, attempts) VALUES (${def.key}, ${JSON.stringify(value)}::jsonb, now(), now(), NULL, 0)
-        ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, fetched_at = now(), checked_at = now(), error = NULL, attempts = 0`);
+        ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, fetched_at = now(), checked_at = now(), error = NULL, attempts = 0, failing_since = NULL`);
       if (attempt > 1) payload.logger.info({ msg: `Útil: fuente ${def.label} recuperada`, attempt });
       return true;
     } catch (error) {
@@ -102,8 +104,9 @@ export async function refreshSource(def: SourceDefinition) {
   }
   const message = lastError instanceof Error ? (lastError.name === "TimeoutError" ? "La fuente no respondió a tiempo" : lastError.message) : String(lastError);
   const notify = !previous?.notified_at || Date.now() - new Date(previous.notified_at).getTime() > 12 * HOUR;
-  await payload.db.drizzle.execute(sql`INSERT INTO external_cache (key, value, checked_at, error, notified_at, attempts) VALUES (${def.key}, NULL, now(), ${message}, ${notify ? new Date().toISOString() : null}, 1)
-    ON CONFLICT (key) DO UPDATE SET checked_at = now(), error = EXCLUDED.error, attempts = COALESCE(external_cache.attempts, 0) + 1, notified_at = COALESCE(EXCLUDED.notified_at, external_cache.notified_at)`);
+  await payload.db.drizzle.execute(sql`INSERT INTO external_cache (key, value, checked_at, error, notified_at, attempts, failing_since) VALUES (${def.key}, NULL, now(), ${message}, ${notify ? new Date().toISOString() : null}, 1, now())
+    ON CONFLICT (key) DO UPDATE SET checked_at = now(), error = EXCLUDED.error, attempts = COALESCE(external_cache.attempts, 0) + 1, notified_at = COALESCE(EXCLUDED.notified_at, external_cache.notified_at),
+      failing_since = COALESCE(external_cache.failing_since, external_cache.fetched_at, now())`);
   if (notify) await notifyAdmins(def.label, message, previous?.fetched_at ?? null).catch(() => undefined);
   return false;
 }
@@ -131,6 +134,25 @@ export function utilSources(): SourceDefinition[] {
     ...(fireIndexEnabled() ? [{ key: "incendios:112", label: "112 Asturias: índice de riesgo de incendios", intervalMs: HOUR, fetch: fetchFireIndex }] : []),
     ...(aemetEnabled() ? UTIL_TOWNS.map(t => ({ key: `aemet:${t.aemet}`, label: `AEMET: predicción de ${t.name}`, intervalMs: 2 * HOUR, fetch: () => fetchForecast(t) })) : []),
   ];
+}
+
+/**
+ * Fuentes que llevan más de `hours` horas fallando (desde el último dato bueno o el primer fallo), para el aviso a la
+ * administración en el inicio del CMS y en su resumen de las 8:00. `keyProblem`: la fuente dice que la clave ha caducado
+ * o no es válida. Solo las fuentes activas (sin AEMET si no hay clave configurada, etc.).
+ */
+export type FailingSource = { key: string; label: string; error: string; since: string; keyProblem: boolean };
+export async function failingSources(hours = 24): Promise<FailingSource[]> {
+  const { payload, sql } = await db();
+  const labels = new Map(utilSources().map(s => [s.key, s.label]));
+  const rows = (await payload.db.drizzle.execute(sql`SELECT key, error, COALESCE(failing_since, fetched_at) AS since FROM external_cache
+    WHERE error IS NOT NULL AND COALESCE(failing_since, fetched_at) < now() - make_interval(hours => ${hours}) ORDER BY key`)).rows as { key: string; error: string; since: Date | string }[];
+  return rows.filter(r => labels.has(r.key)).map(r => ({ key: r.key, label: labels.get(r.key)!, error: r.error, since: new Date(r.since).toISOString(), keyProblem: /clave ha caducado o no es válida/i.test(r.error) }));
+}
+/** Una línea por fuente: «AEMET: predicción de Mieres — la clave ha caducado o no es válida (desde el 27/11 08:00)». */
+export function failingSourceLine(s: FailingSource) {
+  const since = new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).format(new Date(s.since));
+  return `${s.label}: ${s.keyProblem ? "la clave ha caducado o no es válida" : "no responde"} desde el ${since}${s.keyProblem ? "" : ` (${s.error})`}`;
 }
 
 let running = false;
@@ -266,6 +288,7 @@ async function aemetJSON(url: string) {
 async function fetchForecast(town: typeof UTIL_TOWNS[number]) {
   const control = await aemetJSON(`${AEMET_BASE()}/api/prediccion/especifica/municipio/diaria/${town.aemet}`) as { estado?: number; datos?: string; descripcion?: string };
   if (control.estado === 429) throw new SourceError("AEMET: demasiadas peticiones", 429);
+  if (control.estado === 401 || control.estado === 403) throw new SourceError(`AEMET: la clave ha caducado o no es válida (${control.descripcion || `estado ${control.estado}`})`, control.estado);
   if (control.estado !== 200 || !control.datos) throw new Error(`AEMET: ${control.descripcion || `estado ${control.estado}`}`);
   return parseAemet(town.slug, await aemetJSON(control.datos));
 }

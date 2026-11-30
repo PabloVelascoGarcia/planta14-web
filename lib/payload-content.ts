@@ -12,7 +12,7 @@ import { publicURL } from '../cms/public-media';
 import { isTemplate } from '../cms/article-images';
 import { slugText } from './slug';
 import type { Article as PayloadArticle, Author as PayloadAuthor, Media, MunicipalContent as PayloadMunicipalContent, MunicipalSpace as PayloadSpace, Section, Tag, Town } from '../cms/payload-types';
-export type PublicImage = { url: string; srcSet?: string; alt: string; credit: string; width?: number; height?: number; focus?: string; ai?: boolean };
+export type PublicImage = { url: string; srcSet?: string; alt: string; credit: string; width?: number; height?: number; focus?: string; ai?: boolean; graphic?: boolean };
 
 export async function contentClient() {
   if (process.env.CMS_ENABLED !== 'true') throw new Error('CONTENT_SOURCE=payload requiere CMS_ENABLED=true');
@@ -61,11 +61,13 @@ export function imageFocus(value?: number | Media | null): string | undefined {
   return Number.isFinite(x) && Number.isFinite(y) && (Math.round(x) !== 50 || Math.round(y) !== 50) ? `${Math.round(x)}% ${Math.round(y)}%` : undefined;
 }
 const isAI = (value?: number | Media | null) => Boolean(value && typeof value === 'object' && value.imageKind === 'ia');
+/** «Cartel o gráfico»: en la web, «Cartel: …» y se puede ver en grande. */
+const isGraphic = (value?: number | Media | null) => Boolean(value && typeof value === 'object' && value.imageKind === 'grafico');
 /** Imagen pública de un bloque del texto (o null si no es pública). */
 export function publicImage(value?: number | Media | null): PublicImage | null {
   if (!value || typeof value === 'number' || mediaURL(value) === '/images/placeholder.svg') return null;
   return { url: mediaURL(value), ...(imageSrcSet(value) ? { srcSet: imageSrcSet(value) } : {}), alt: value.alt || '', credit: value.credit || '',
-    ...(value.width ? { width: value.width, height: value.height ?? undefined } : {}), ...(imageFocus(value) ? { focus: imageFocus(value) } : {}), ...(isAI(value) ? { ai: true } : {}) };
+    ...(value.width ? { width: value.width, height: value.height ?? undefined } : {}), ...(imageFocus(value) ? { focus: imageFocus(value) } : {}), ...(isAI(value) ? { ai: true } : {}), ...(isGraphic(value) ? { graphic: true } : {}) };
 }
 type BlockNode = { type?: string; children?: BlockNode[]; fields?: Record<string, unknown> & { blockType?: string } };
 const idOf = (value: unknown) => typeof value === 'number' ? value : value && typeof value === 'object' ? Number((value as { id?: unknown }).id) : NaN;
@@ -119,7 +121,7 @@ export function articleContract(doc: PayloadArticle): Article {
     id: doc.legacyID || String(doc.id), slug: doc.slug || String(doc.id), title: doc.title, excerpt: doc.excerpt,
     body: lexicalToParagraphs(doc.body), ...(toLexical(body) && !isPlainParagraphs(body) ? { bodyRich: toLexical(body)! } : {}),
     ...(hasPhoto ? { image: mediaURL(doc.image), ...(imageSrcSet(doc.image) ? { imageSrcSet: imageSrcSet(doc.image) } : {}), imageAlt: image?.alt || '', imageCredit: image?.credit || '', ...(doc.imageCaption?.trim() ? { imageCaption: doc.imageCaption.trim() } : {}),
-      ...(imageFocus(image) ? { imageFocus: imageFocus(image) } : {}), ...(isAI(image) ? { imageAI: true } : {}),
+      ...(imageFocus(image) ? { imageFocus: imageFocus(image) } : {}), ...(isAI(image) ? { imageAI: true } : {}), ...(isGraphic(image) ? { imageGraphic: true } : {}),
       ...(image?.width && image.height ? { imageWidth: image.width, imageHeight: image.height } : {}) } : templateImage(doc, slugText(section.name))),
     ...(doc.imagePoster ? { imagePoster: true } : {}),
     date: doc.date || madridLocal(doc.publishedAt).slice(0, 10), author: author.name, authorSlug: author.slug,
@@ -128,7 +130,7 @@ export function articleContract(doc: PayloadArticle): Article {
     ...(secondary.length ? { topics: [section.name, ...secondary.map(t => t.name)] } : {}),
     ...(tags.length ? { tags: tags.map(t => ({ name: t.name, slug: t.slug! })) } : {}),
     ...(doc.hasGallery ? { hasGallery: true } : {}), version: String(doc.updatedAt || doc.publishedAt || ''),
-    publishedAt: doc.publishedAt || doc.date || '', scheduledAt: doc.scheduledAt || undefined,
+    publishedAt: doc.publishedAt || doc.date || '', scheduledAt: doc.scheduledAt || undefined, ...(doc.updatedAt ? { updatedAt: doc.updatedAt } : {}),
     seoTitle: doc.seoTitle || doc.title, seoDescription: doc.seoDescription || doc.excerpt, seoImage: mediaURL(doc.seoImage || doc.image),
     main: Boolean(doc.main), featured: Boolean(doc.featured), opinion: Boolean(doc.opinion),
     // Optional keys only when present, so the presentation contract stays identical without them.
@@ -233,7 +235,7 @@ export async function payloadFiestas(): Promise<import('./fiestas').Fiesta[]> {
       recurring: Boolean(doc.recurring), ...(toLexical(doc.program) ? { program: toLexical(doc.program)! } : {}),
       ...(image ? { image: { url: mediaURL(image), ...(imageSrcSet(image) ? { srcSet: imageSrcSet(image) } : {}), alt: image.alt, credit: image.credit,
         // «Mostrar entera (cartel)»: marcada por defecto en las fiestas.
-        poster: doc.imagePoster !== false, ...(imageFocus(image) ? { focus: imageFocus(image) } : {}), ...(isAI(image) ? { ai: true } : {}) } } : {}),
+        poster: doc.imagePoster !== false, ...(imageFocus(image) ? { focus: imageFocus(image) } : {}), ...(isAI(image) ? { ai: true } : {}), ...(isGraphic(image) ? { graphic: true } : {}) } } : {}),
       ...(chronicle ? { chronicle: { slug: chronicle.slug!, title: chronicle.title } } : {}) };
   });
 }

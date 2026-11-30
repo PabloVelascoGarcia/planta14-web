@@ -14,7 +14,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const articles = await getArticles();
   const authors = await getAuthors();
   const spaces = await (await import('@/lib/payload-content')).payloadSpaces();
-  const staticRoutes = ["", "/opinion", "/agenda", "/publicidad", "/contacto", "/principios"].map((route) => ({
+  const staticRoutes = ["", "/opinion", "/agenda", "/fiestas", "/cartas", "/publicidad", "/contacto", "/principios", "/normas-cartas", "/aviso-legal", "/privacidad", "/cookies"].map((route) => ({
     url: `${baseUrl}${route}`,
     lastModified: new Date()
   }));
@@ -56,5 +56,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Etiquetas con al menos 2 noticias y /multimedia con al menos 6 galerías (las demás no se indexan).
   const tagRoutes = (await getTagCounts()).filter(tag => tag.count >= TAG_INDEX_MIN).map(tag => ({ url: `${baseUrl}/etiqueta/${tag.slug}` }));
   const multimediaRoutes = (await getGalleryArticles()).length >= MULTIMEDIA_MIN ? [{ url: `${baseUrl}/multimedia` }] : [];
-  return [...staticRoutes, ...utilRoutes, ...articleRoutes, ...tagRoutes, ...multimediaRoutes, ...comarcaRoutes, ...concejoRoutes, ...topicRoutes, ...authorRoutes, ...municipalRoutes];
+  // Fiestas publicadas con fecha confirmada (las mismas que se ven en la web).
+  const fiestaRoutes = (await (await import("@/lib/fiestas")).getFiestas()).map(f => ({ url: `${baseUrl}/fiestas/${f.slug}` }));
+  return [...staticRoutes, ...fiestaRoutes, ...utilRoutes, ...articleRoutes, ...tagRoutes, ...multimediaRoutes, ...comarcaRoutes, ...concejoRoutes, ...topicRoutes, ...authorRoutes, ...municipalRoutes];
 }

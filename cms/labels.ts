@@ -44,7 +44,7 @@ const fieldLabels: Record<string, string> = {
 const optionLabels: Record<string, string> = {
   admin: 'Administración', editor: 'Redacción', municipal: 'Ayuntamiento',
   'rightsScope.demo': 'Solo demostración', publicable: 'Publicable',
-  propia: 'Propia', licencia: 'Con licencia (p. ej. Creative Commons)', 'autorización': 'Cedida con autorización', institucional: 'Institucional',
+  propia: 'Propia', licencia: 'Con licencia (p. ej. Creative Commons)', 'autorización': 'Cedida con autorización', institucional: 'Institucional', difusion: 'Material de difusión',
   'status.demo': 'Demostración', active: 'Activo', inactive: 'Inactivo',
   news: 'Noticia', notice: 'Aviso', event: 'Agenda', grant: 'Ayuda o subvención', announcement: 'Tablón de anuncios', municipality: 'Ayuntamiento',
   'emailStatus.disabled': 'Desactivado', sent: 'Enviado', 'emailStatus.failed': 'Fallido', 'municipal-publication': 'Publicación municipal', 'festival-submission': 'Fiesta enviada', 'letter-submission': 'Carta de un lector',

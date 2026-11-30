@@ -12,6 +12,9 @@ export const imageSizes = {
 
 export const AI_LABEL = "Ilustración generada con IA";
 
+/** Antes del crédito: «Autoría» (ilustración de IA), «Cartel» (cartel o gráfico de terceros) o «Foto»/«Fotografía». */
+export const creditPrefix = (image: { ai?: boolean; graphic?: boolean }, photo = "Foto") => image.ai ? "Autoría" : image.graphic ? "Cartel" : photo;
+
 type ImageFields = Pick<Article, "image" | "imageSrcSet" | "imageAlt" | "imagePoster" | "imageFocus" | "imageAI">;
 type ArticleImageProps = { article: ImageFields; sizes: keyof typeof imageSizes; className?: string; priority?: boolean; width?: number; height?: number; whole?: boolean; fill?: boolean };
 

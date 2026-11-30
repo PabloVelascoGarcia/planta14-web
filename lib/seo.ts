@@ -42,7 +42,8 @@ export function articleJsonLd(article: Article) {
     // Google Discover: imagen grande (≥ 1200 px de ancho) con sus medidas.
     image: [{ "@type": "ImageObject", url: absoluteUrl(image.url), ...("width" in image && image.width ? { width: image.width, height: image.height } : {}) }],
     datePublished: published,
-    dateModified: published,
+    // Última modificación (nunca anterior a la publicación).
+    dateModified: (() => { const modified = isoDate(article.updatedAt); return modified && published && modified > published ? modified : published; })(),
     articleSection: article.topic,
     inLanguage: "es-ES",
     mainEntityOfPage: { "@type": "WebPage", "@id": absoluteUrl(`/noticia/${article.slug}`) },
@@ -50,6 +51,15 @@ export function articleJsonLd(article: Article) {
     publisher: { "@type": "NewsMediaOrganization", name: siteName, legalName: publisherName, url: absoluteUrl("/"),
       logo: { "@type": "ImageObject", url: absoluteUrl("/icon.png") } },
   };
+}
+
+/** schema.org de la portada: el medio (NewsMediaOrganization) y la web, con sus principios editoriales y contacto. */
+export function organizationJsonLd() {
+  const organization = { "@type": "NewsMediaOrganization", "@id": absoluteUrl("/#organizacion"), name: siteName, legalName: publisherName, url: absoluteUrl("/"),
+    logo: { "@type": "ImageObject", url: absoluteUrl("/icon.png") }, email: "info@planta14.com", publishingPrinciples: absoluteUrl("/principios"),
+    areaServed: { "@type": "AdministrativeArea", name: "Comarca del Caudal, Asturias" } };
+  return { "@context": "https://schema.org", "@graph": [organization,
+    { "@type": "WebSite", "@id": absoluteUrl("/#web"), name: siteName, url: absoluteUrl("/"), inLanguage: "es-ES", publisher: { "@id": absoluteUrl("/#organizacion") } }] };
 }
 
 /** JSON for a <script type="application/ld+json">, safe inside HTML. */

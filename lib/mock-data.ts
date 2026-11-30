@@ -12,6 +12,8 @@ export type Article = {
   imageCredit?: string;
   /** Pie de la foto principal (contexto), escrito en la noticia. Solo con foto. */
   imageCaption?: string;
+  /** «Cartel o gráfico» (de terceros): «Cartel: …» y se puede ver en grande. */
+  imageGraphic?: boolean;
   sourceName?: string;
   sourceUrl?: string;
   sourceAuthor?: string;
@@ -24,6 +26,8 @@ export type Article = {
   slug: string;
   status?: "draft" | "published" | "scheduled" | "unpublished";
   publishedAt?: string;
+  /** Última modificación (dateModified de los datos para buscadores). */
+  updatedAt?: string;
   scheduledAt?: string;
   seoTitle?: string;
   seoDescription?: string;
