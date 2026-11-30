@@ -63,6 +63,8 @@ export async function run(ctx) {
   await b.addCookies([{ name: 'planta14_consent', value: '1%3Arejected', url: web }]);
   const t = await b.newPage();
   await t.goto(`${web}/${empty.legacyID}?seccion=event`, { waitUntil: 'load' });
+  // La sección pedida (?seccion=) la aplica el navegador al cargar (la página sale ya hecha de la caché).
+  await t.locator('[data-municipal-empty]').getByText('Ahora mismo no hay agenda').waitFor({ timeout: 10000 });
   assert.ok(await t.locator('[data-municipal-empty]').getByText('Ahora mismo no hay agenda').count() === 1, 'section without content: a short text');
   await b.close();
   // Con contenido (Lena tiene un aviso), los bloques siguen saliendo.

@@ -6,7 +6,10 @@
 import http from 'node:http';
 
 export async function run(ctx) {
-  const { payload, web, passed, assert, start, stop, page } = ctx;
+  const { payload, web, passed, assert, start, stop } = ctx;
+  // El índice se renueva en segundo plano en el servidor y las páginas se renuevan solas (como mucho en 1-2 minutos):
+  // para comprobar cada cambio al momento, se vacía la caché de páginas antes de mirar.
+  const page = async url => { await ctx.revalidate(); return ctx.page(url); };
   await ctx.activate(['lena', 'mieres']);
   const { sql } = await import('@payloadcms/db-postgres');
   const db = query => payload.db.drizzle.execute(query);

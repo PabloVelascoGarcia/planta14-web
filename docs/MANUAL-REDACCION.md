@@ -48,7 +48,9 @@ Para meter una foto o una galería dentro del texto, mira el apartado 6.
 - **Fecha de publicación:** la que se ve en la noticia. Si la dejas vacía, se pone sola la hora a la que publiques. No
   puede ser futura.
 - **Publicación programada (opcional):** elige día y hora y pulsa **Publicar cambios**: la noticia no se ve hasta esa
-  hora y entonces sale sola.
+  hora y entonces sale sola, como mucho un par de minutos después.
+
+Lo que publicas, corriges o despublicas se ve en la web al momento.
 
 ### Vista previa
 

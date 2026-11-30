@@ -20,7 +20,12 @@ export async function run(ctx) {
     await second.text();
     assert.equal(second.headers.get('x-nextjs-cache'), 'HIT', `${path}: served from the page cache (${second.headers.get('x-nextjs-cache')})`);
   }
-  passed('caché de páginas: portada, espacio municipal, sección, «Útil» y agenda se sirven ya hechas (la segunda visita sale de la caché)');
+  // /concejo/… redirige al espacio del concejo con una sola cabecera Location (dos veces seguidas, también desde caché).
+  for (let i = 0; i < 2; i++) {
+    const r = await fetch(`${web}/concejo/mieres`, { redirect: 'manual' });
+    assert.ok(r.status === 307 && r.headers.get('location') === '/mieres', `/concejo/mieres → /mieres (${r.status} ${r.headers.get('location')})`);
+  }
+  passed('caché de páginas: portada, espacio municipal, sección, «Útil» y agenda se sirven ya hechas (la segunda visita sale de la caché); /concejo/… redirige bien a su espacio');
 
   // --- 2. Publicar, corregir, despublicar y borrar: se ve al momento en portada, concejo, sección y etiqueta.
   for (const path of ['/', '/mieres', '/tema/sociedad', `/etiqueta/${tag.slug}`]) await get(path).then(r => r.text());
