@@ -5,7 +5,8 @@ Para Claude Code en el PC de Pablo (Code local), con el agente SSH cargado.
 Rama **`desarrollo/planta14-v2-retoques-portada`**, sobre **`9c5261a`** (lo instalado en pruebas). No se han tocado
 `main`, `mejora/presentacion-la-voz` ni el servidor. Sin PR.
 
-**Commit a desplegar: `COMMIT_CORTO`** (`COMMIT_LARGO`).
+**Commit a desplegar: `588d1c1`** (`588d1c139b04870765af7fce0f1e8735f6263dec`).
+Este commit incluye el código; el siguiente solo añade esta guía.
 
 - **Una migración, solo de esquema, que no modifica ningún dato:** `20261204_132837_magazine`.
   - Crea las tablas nuevas del magazine (piezas, sus versiones y su ajuste).
@@ -53,11 +54,11 @@ git fetch origin desarrollo/planta14-v2-retoques-portada
 ```
 
 ```bash
-git checkout --detach COMMIT_LARGO
+git checkout --detach 588d1c139b04870765af7fce0f1e8735f6263dec
 ```
 
 ```bash
-bash infra/deploy/deploy.sh --env-file infra/.env.production COMMIT_LARGO
+bash infra/deploy/deploy.sh --env-file infra/.env.production 588d1c139b04870765af7fce0f1e8735f6263dec
 ```
 
 ```bash
@@ -72,7 +73,7 @@ Debe terminar en «Desplegada», con código 0, y decir «Migraciones aplicadas:
 bash infra/deploy/status.sh --env-file infra/.env.production
 ```
 
-Debe decir `/api/health: ok` y la versión `COMMIT_CORTO`.
+Debe decir `/api/health: ok` y la versión `588d1c1`.
 
 **4. Si algo falla:** si `deploy.sh` terminó con código 1 o 2, sigue lo que dice. Si fue bien pero algo no funciona,
 vuelve a `9c5261a` **sin deshacer la migración**: la versión anterior no usa las tablas nuevas ni la columna vacía (las
@@ -111,7 +112,16 @@ bash infra/deploy/deploy.sh --env-file infra/.env.production 9c5261afcaae3aa06d9
 
 ## Pruebas
 
-BATERIA
+| Prueba | Resultado |
+|---|---|
+| `npm test`, `typecheck`, `lint` (0 errores), `build`, caché de páginas | Superadas |
+| Participación completa (`npm run test:participacion`), con el bloque nuevo `participacion-magazine` | Superada. «Carteles» falló una vez por un tiempo de espera del zoom de imagen con teclado (intermitente, sin relación) y pasó al repetirla |
+| `participacion-pie` | Principios nuevos visibles; el texto provisional guardado se sustituye; un cambio de la administración se respeta |
+| `participacion-magazine` | Nada de terceros antes de pulsar (YouTube sin cookies, Vimeo, iVoox, Spotify); magazine desactivado: 404, fuera del menú, la portada, el buscador, la API y el sitemap; vista previa solo con sesión; activado: aspecto en escritorio y móvil, caché y vaciado al publicar |
+| Instalación (`test:instalacion`) | Superada. Falló primero porque la prueba usaba el 4 de diciembre de 2026 como fecha «futura» para un panel inactivo, y hoy es ese día; se cambió a 2099 (solo la prueba) |
+| `shellcheck`, preproducción, configuración de pruebas, imagen de staging | Superadas |
+| production-deploy-test, staging-e2e | Superadas (la primera vez Docker Hub no dejó descargar una imagen; repetidas, pasan) |
+| CI | En verde en cada subida |
 
 ## Dudas resueltas por prudencia
 
