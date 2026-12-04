@@ -29,6 +29,7 @@ import * as migration_20261123_194605_firma_fija from './20261123_194605_firma_f
 import * as migration_20261125_182900_pie_foto_principal from './20261125_182900_pie_foto_principal';
 import * as migration_20261130_140645_material_difusion from './20261130_140645_material_difusion';
 import * as migration_20261130_150000_fuentes_caidas from './20261130_150000_fuentes_caidas';
+import * as migration_20261204_132837_magazine from './20261204_132837_magazine';
 
 export const migrations = [
   {
@@ -185,5 +186,10 @@ export const migrations = [
     up: migration_20261130_150000_fuentes_caidas.up,
     down: migration_20261130_150000_fuentes_caidas.down,
     name: '20261130_150000_fuentes_caidas',
+  },
+  {
+    up: migration_20261204_132837_magazine.up,
+    down: migration_20261204_132837_magazine.down,
+    name: '20261204_132837_magazine'
   },
 ];

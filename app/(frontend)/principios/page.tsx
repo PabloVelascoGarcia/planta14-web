@@ -3,7 +3,7 @@ import { getPrinciples } from "@/lib/site-texts";
 
 export const metadata: Metadata = {
   title: "Principios editoriales",
-  description: "Cómo trabaja la redacción de Planta 14: independencia, separación entre información, opinión y publicidad, contenido institucional, rectificaciones y protección de las fuentes.",
+  description: "Los compromisos con los que trabaja Planta 14: cerca de la gente, mirada positiva sin esconder nada, criterio propio, todas las voces, rigor y rectificación, y respeto.",
   alternates: { canonical: "/principios" },
 };
 

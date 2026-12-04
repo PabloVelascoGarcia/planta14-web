@@ -94,6 +94,7 @@ export function resolveBodyBlocks(body: unknown, media: (number | Media)[] | nul
         }).filter(Boolean);
         return images.length ? { ...node, fields: { blockType: 'galeria', images } } : null;
       }
+      if (f.blockType === 'video-audio') return { ...node, fields: { blockType: 'video-audio', url: String(f.url ?? ''), title: String(f.title ?? ''), caption: String(f.caption ?? '') } };
       return null;
     }
     return node.children ? { ...node, children: node.children.map(walk).filter((n): n is BlockNode => n !== null) } : node;

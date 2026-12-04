@@ -1,5 +1,6 @@
 import type { Block, CollectionBeforeChangeHook } from 'payload';
 import { relationID } from './access';
+import { validateEmbedURL } from '../lib/media-embed';
 
 // Imágenes dentro del texto de una noticia (bloques «Imagen» y «Galería» del editor) y plantillas gráficas propias para
 // cuando no hay foto. Las imágenes de los bloques cuentan como las demás: misma comprobación de derechos al publicar y
@@ -31,6 +32,22 @@ export const GalleryBlock: Block = {
         { name: 'caption', label: 'Pie de foto', type: 'textarea', required: true, maxLength: 400 },
         creditOverride,
       ] },
+  ],
+};
+
+/**
+ * «Vídeo o audio»: un enlace de YouTube, Vimeo, iVoox o Spotify. En la web sale un recuadro con el título y un botón; el
+ * reproductor (de la plataforma) solo se carga cuando el lector lo pulsa. Vale para una entrevista larga en podcast.
+ */
+export const EmbedBlock: Block = {
+  slug: 'video-audio', labels: { singular: 'Vídeo o audio', plural: 'Vídeos o audios' }, interfaceName: 'EmbedBlock',
+  fields: [
+    { name: 'url', label: 'Enlace', type: 'text', required: true, maxLength: 500, validate: validateEmbedURL,
+      admin: { description: 'El enlace del vídeo o del audio en YouTube, Vimeo, iVoox o Spotify (botón «Compartir» → «Copiar enlace»). En iVoox y Spotify, el enlace del episodio.' } },
+    { name: 'title', label: 'Título', type: 'text', required: true, maxLength: 160,
+      admin: { description: 'Qué es, en pocas palabras: «Entrevista completa con …», «El pregón, en vídeo». Se ve antes de pulsar «Reproducir».' } },
+    { name: 'caption', label: 'Pie (opcional)', type: 'textarea', maxLength: 400,
+      admin: { description: 'Duración, fecha de la grabación o lo que ayude a decidir si escucharlo.' } },
   ],
 };
 

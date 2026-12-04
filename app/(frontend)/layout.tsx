@@ -53,6 +53,8 @@ export default async function RootLayout({
   const municipalSlugs = contentSource() === 'payload' ? (await (await import('@/lib/municipal-content')).getMunicipalSpaces({ activos: true })).map(space => space.id) : undefined;
   // «Última hora» (CMS): solo con contenido real; caduca sola (al renovarse la página, como mucho a los 5 minutos).
   const texts = await (await import('@/lib/site-texts')).getSiteTexts();
+  // Magazine: en el menú solo con «Magazine activo».
+  const magazine = await (await import('@/lib/magazine-content')).getMagazineSettings();
   const breaking = contentSource() === 'payload' ? activeBreakingNews(await (await import('@/lib/payload-content')).payloadBreakingNews()) : null;
   return (
     <html lang="es">
@@ -60,7 +62,7 @@ export default async function RootLayout({
       <head><link rel="alternate" type="application/rss+xml" title="Planta 14 · Noticias" href="/rss.xml" /></head>
       <body className="min-h-screen antialiased">
         <a href="#contenido" className="skip-link">Saltar al contenido</a>
-        <Header {...navigation} {...(municipalSlugs ? { townSlugs: municipalSlugs } : {})} demo={contentSource() === "demo"} tagline={texts.underMasthead} sideNote={texts.sideNote} />
+        <Header {...navigation} {...(municipalSlugs ? { townSlugs: municipalSlugs } : {})} demo={contentSource() === "demo"} tagline={texts.underMasthead} sideNote={texts.sideNote} magazine={magazine.active ? magazine.name : null} />
         {breaking ? <BreakingNewsBar text={breaking.text} link={breaking.link} townSlugs={municipalSlugs} /> : null}
         <main id="contenido">{children}</main>
         <Footer motto={texts.footer} whatsapp={texts.whatsapp} letters={texts.letters} />

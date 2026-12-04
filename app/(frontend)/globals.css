@@ -302,6 +302,21 @@ body:has(.editorial-edition) :focus-visible { outline-color:#111; }
 
 /* Imágenes dentro del texto de una noticia (bloques «Imagen» y «Galería»). */
 .body-figure { margin: 2rem 0; }
+/* Bloque «Vídeo o audio» (components/media-embed.tsx): recuadro propio hasta que se pulsa; luego, el reproductor. */
+.media-embed { margin: 2rem 0; }
+.media-embed-frame { position: relative; width: 100%; background: #1d1b19; color: #f4efe7; overflow: hidden; border-radius: 4px; }
+.media-embed.is-audio .media-embed-frame { min-height: 152px; }
+.media-embed iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.media-embed-start { position: absolute; inset: 0; display: flex; align-items: center; gap: 1rem; width: 100%; padding: 1.25rem; text-align: left; color: inherit; background: linear-gradient(135deg, #2a2623, #121110); cursor: pointer; }
+.media-embed-start:focus-visible { outline: 3px solid #e3a37f; outline-offset: -3px; }
+.media-embed-start:hover .media-embed-icon { background: #c0683f; }
+.media-embed-icon { flex: none; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 999px; background: #a4522d; font-size: 22px; padding-left: 4px; color: #fff; transition: background .15s; }
+.media-embed-text { display: flex; flex-direction: column; gap: .35rem; min-width: 0; }
+.media-embed-title { font: 800 clamp(17px, 2.4vw, 22px)/1.25 system-ui, sans-serif; overflow-wrap: anywhere; }
+.media-embed-note { font: 400 13px/1.45 system-ui, sans-serif; color: #cfc6bb; }
+.media-embed figcaption { margin-top: .5rem; font: 400 14px/1.5 system-ui, sans-serif; color: #5f5a54; }
+.media-embed-link { color: #a4522d; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
+@media (max-width: 480px) { .media-embed-icon { width: 46px; height: 46px; font-size: 18px; } .media-embed-start { padding: 1rem; } }
 .body-figure img { display: block; width: 100%; height: auto; }
 .body-figure.is-whole img { max-height: min(80vh, 900px); width: auto; max-width: 100%; margin: 0 auto; object-fit: contain; }
 .body-figure.is-whole .body-figure-frame { background: #e9e4dc; padding: 8px; }
@@ -342,3 +357,7 @@ body:has(.editorial-edition) :focus-visible { outline-color:#111; }
 .image-zoom-stage img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
 .image-zoom-close { position: fixed; top: 8px; right: 8px; z-index: 1; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .14); color: #fff; font-size: 30px; line-height: 1; cursor: pointer; }
 .image-zoom-close:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+/* Bloque del magazine en la portada (solo con «Magazine activo»): anticipa su aspecto de revista. */
+.magazine-band { background: #141413; color: #ece7de; }
+.magazine-band a:hover { opacity: .8; }

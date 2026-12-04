@@ -12,11 +12,11 @@ const cached = (route, max) => {
   assert.ok(typeof seconds === 'number' && seconds > 0 && seconds <= max, `${route}: revalidación ${seconds} s (se espera entre 1 y ${max})`);
 };
 cached('/', 60);
-for (const route of ['/agenda', '/util', '/opinion']) cached(route, 300);
-for (const route of ['/noticia/[slug]', '/[municipality]', '/[municipality]/util', '/tema/[slug]', '/fiestas/[slug]', '/comarca/[slug]']) {
+for (const route of ['/agenda', '/util', '/opinion', '/magazine']) cached(route, 300);
+for (const route of ['/noticia/[slug]', '/[municipality]', '/[municipality]/util', '/tema/[slug]', '/fiestas/[slug]', '/comarca/[slug]', '/magazine/[slug]']) {
   assert.ok(manifest.dynamicRoutes[route], `${route}: se fabrica en cada visita (no está en la caché de páginas)`);
 }
 const config = fs.readFileSync('next.config.mjs', 'utf8');
 assert.match(config, /cacheHandler: fileURLToPath\(new URL\('\.\/lib\/page-cache-handler\.mjs'/, 'caché propia (no la de la compilación)');
 assert.doesNotMatch(fs.readFileSync('app/(frontend)/layout.tsx', 'utf8'), /force-dynamic/, 'el layout público no puede ser dinámico');
-console.log('PASS: public pages are served pre-rendered (ISR): home (≤ 60 s), agenda, Útil, opinion, news, municipal space, Útil per concejo, section, fiestas and comarca; own in-memory cache handler; no force-dynamic in the public layout');
+console.log('PASS: public pages are served pre-rendered (ISR): home (≤ 60 s), agenda, Útil, opinion, news, municipal space, Útil per concejo, section, fiestas, comarca and the magazine; own in-memory cache handler; no force-dynamic in the public layout');

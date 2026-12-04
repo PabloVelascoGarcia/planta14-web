@@ -70,6 +70,7 @@ export interface Config {
     users: User;
     media: Media;
     articles: Article;
+    magazine: Magazine;
     festivals: Festival;
     letters: Letter;
     authors: Author;
@@ -98,6 +99,7 @@ export interface Config {
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     articles: ArticlesSelect<false> | ArticlesSelect<true>;
+    magazine: MagazineSelect<false> | MagazineSelect<true>;
     festivals: FestivalsSelect<false> | FestivalsSelect<true>;
     letters: LettersSelect<false> | LettersSelect<true>;
     authors: AuthorsSelect<false> | AuthorsSelect<true>;
@@ -132,6 +134,7 @@ export interface Config {
     principles: Principle;
     'fiestas-settings': FiestasSetting;
     'letters-settings': LettersSetting;
+    'magazine-settings': MagazineSetting;
     'newsroom-settings': NewsroomSetting;
   };
   globalsSelect: {
@@ -141,6 +144,7 @@ export interface Config {
     principles: PrinciplesSelect<false> | PrinciplesSelect<true>;
     'fiestas-settings': FiestasSettingsSelect<false> | FiestasSettingsSelect<true>;
     'letters-settings': LettersSettingsSelect<false> | LettersSettingsSelect<true>;
+    'magazine-settings': MagazineSettingsSelect<false> | MagazineSettingsSelect<true>;
     'newsroom-settings': NewsroomSettingsSelect<false> | NewsroomSettingsSelect<true>;
   };
   locale: null;
@@ -233,15 +237,13 @@ export interface Author {
   createdAt: string;
 }
 /**
- * Busca por texto alternativo, autoría o crédito y titular de los derechos.
- *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
  */
 export interface Media {
   id: number;
   /**
-   * Cartel o gráfico: carteles, programas o gráficos, también si el organizador los hizo con IA. No llevan rótulo de IA. Ilustración generada con IA: imágenes que podrían tomarse por reales o que Planta 14 publica como ilustración; llevan siempre el rótulo «Ilustración generada con IA» junto a la imagen y en su pie. Lo decide cada redactor según la norma del manual. Una vez guardada como IA, solo la administración puede cambiar el tipo.
+   * «Cartel o gráfico»: Carteles, programas o gráficos, también si el organizador los hizo con IA. No llevan rótulo de IA. «Ilustración generada con IA»: imágenes que podrían tomarse por reales o que Planta 14 publica como ilustración; llevan siempre el rótulo «Ilustración generada con IA» junto a la imagen y en su pie. Lo decide cada redactor según la norma del manual. Una vez guardada como IA, solo la administración puede cambiar el tipo.
    */
   imageKind?: ('foto' | 'grafico' | 'ia') | null;
   /**
@@ -442,7 +444,7 @@ export interface Article {
    */
   excerpt: string;
   /**
-   * Escribe o pega el texto. Puedes usar negrita, cursiva, enlaces, ladillos (títulos intermedios), citas y listas. Para meter una foto o una galería en el texto, pulsa «+» al principio de una línea vacía (o escribe «/») y elige «Imagen» o «Galería».
+   * Escribe o pega el texto. Puedes usar negrita, cursiva, enlaces, ladillos (títulos intermedios), citas y listas. Para meter una foto, una galería o un vídeo o audio (YouTube, Vimeo, iVoox, Spotify) en el texto, pulsa «+» al principio de una línea vacía (o escribe «/») y elige «Imagen», «Galería» o «Vídeo o audio».
    */
   body: {
     root: {
@@ -629,6 +631,69 @@ export interface Tag {
   slug?: string | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * Reportajes, entrevistas y columnas con aspecto de revista (/magazine). Solo se ven en la web con «Magazine activo» (Globales → Magazine); antes, con «Vista previa».
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "magazine".
+ */
+export interface Magazine {
+  id: number;
+  /**
+   * El titular. En el magazine sale grande: mejor corto y con fuerza.
+   */
+  title: string;
+  /**
+   * Sale como antetítulo: «Reportaje», «Entrevista» o «Columna».
+   */
+  kind: 'reportaje' | 'entrevista' | 'columna';
+  /**
+   * Dos o tres frases que invitan a leer. Sale bajo el título y en la portada del magazine.
+   */
+  excerpt: string;
+  /**
+   * Sale a todo el ancho, en grande. Elige una de Imágenes o súbela con «Crear» (con sus derechos). Muy recomendable: el magazine es visual.
+   */
+  image?: (number | null) | Media;
+  /**
+   * Opcional. Qué se ve y por qué importa. La autoría se añade sola.
+   */
+  imageCaption?: string | null;
+  /**
+   * Igual que en las noticias: negrita, cursiva, enlaces, ladillos, citas, listas y, con «+» (o «/»), «Imagen», «Galería» y «Vídeo o audio». En una entrevista, pon las preguntas en negrita.
+   */
+  body: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  /**
+   * La firma. Las mismas que en las noticias.
+   */
+  author: number | Author;
+  /**
+   * Vacía: se pone sola al publicar. No puede ser futura.
+   */
+  publishedAt?: string | null;
+  /**
+   * Se crea sola a partir del título: /magazine/…
+   */
+  slug?: string | null;
+  bodyImages?: (number | Media)[] | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
 }
 /**
  * Fiestas de las Cuencas: salen en /fiestas, en la agenda, en la página de su concejo y, el fin de semana, en la portada. Las que envían comisiones y asociaciones llegan como borrador a «Pendientes de revisar».
@@ -1296,6 +1361,10 @@ export interface PayloadLockedDocument {
         value: number | Article;
       } | null)
     | ({
+        relationTo: 'magazine';
+        value: number | Magazine;
+      } | null)
+    | ({
         relationTo: 'festivals';
         value: number | Festival;
       } | null)
@@ -1548,6 +1617,25 @@ export interface ArticlesSelect<T extends boolean = true> {
   provenance?: T;
   lote?: T;
   createdBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "magazine_select".
+ */
+export interface MagazineSelect<T extends boolean = true> {
+  title?: T;
+  kind?: T;
+  excerpt?: T;
+  image?: T;
+  imageCaption?: T;
+  body?: T;
+  author?: T;
+  publishedAt?: T;
+  slug?: T;
+  bodyImages?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -2192,6 +2280,29 @@ export interface LettersSetting {
   createdAt?: string | null;
 }
 /**
+ * Solo la administración. Mientras «Magazine activo» esté desmarcado, el magazine no aparece en la web (menús, portada, buscador ni sitemap) y sus direcciones dan «no encontrada»; la redacción puede ir preparándolo y verlo con «Vista previa».
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "magazine-settings".
+ */
+export interface MagazineSetting {
+  id: number;
+  /**
+   * Márcalo y guarda para abrir el magazine al público (/magazine, enlace en el menú, bloque en la portada, buscador y sitemap). Desmárcalo para ocultarlo otra vez.
+   */
+  active?: boolean | null;
+  /**
+   * Cómo se llama el magazine en su cabecera, en el menú y en la portada.
+   */
+  name: string;
+  /**
+   * Frase corta bajo el nombre, en la portada del magazine.
+   */
+  tagline?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * Motivos que la redacción elige al rechazar algo en «Pendiente de revisar». Al rechazar se puede añadir un texto libre. En las cartas, el motivo se envía al autor.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2286,6 +2397,18 @@ export interface LettersSettingsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "magazine-settings_select".
+ */
+export interface MagazineSettingsSelect<T extends boolean = true> {
+  active?: T;
+  name?: T;
+  tagline?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "newsroom-settings_select".
  */
 export interface NewsroomSettingsSelect<T extends boolean = true> {
@@ -2354,6 +2477,27 @@ export interface GalleryBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'galeria';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "EmbedBlock".
+ */
+export interface EmbedBlock {
+  /**
+   * El enlace del vídeo o del audio en YouTube, Vimeo, iVoox o Spotify (botón «Compartir» → «Copiar enlace»). En iVoox y Spotify, el enlace del episodio.
+   */
+  url: string;
+  /**
+   * Qué es, en pocas palabras: «Entrevista completa con …», «El pregón, en vídeo». Se ve antes de pulsar «Reproducir».
+   */
+  title: string;
+  /**
+   * Duración, fecha de la grabación o lo que ayude a decidir si escucharlo.
+   */
+  caption?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'video-audio';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

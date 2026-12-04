@@ -8,7 +8,7 @@ import { auditAfterChange, auditAfterDelete, rememberMainState } from './activit
 import { syncLinkedMedia, syncLinkedMediaAfterDelete, validatePublishedImages } from './media-rights';
 import { loteField } from './lote';
 import { CAUDAL } from '../lib/caudal';
-import { deriveBodyImages, GalleryBlock, ImageBlock, templateOptions } from './article-images';
+import { deriveBodyImages, EmbedBlock, GalleryBlock, ImageBlock, templateOptions } from './article-images';
 
 const text = (name: string, required = false): Field => ({ name, type: 'text', required });
 const key: Field = { name: 'legacyID', type: 'text', unique: true, index: true };
@@ -114,12 +114,12 @@ export const Authors: CollectionConfig = {
 };
 
 /**
- * Editor del texto de las noticias: párrafos, negrita, cursiva, enlaces, ladillos, citas, listas y los bloques «Imagen» y
- * «Galería» (botón «+» o «/imagen», «/galería»), y nada más.
+ * Editor del texto de las noticias (y del magazine): párrafos, negrita, cursiva, enlaces, ladillos, citas, listas y los
+ * bloques «Imagen», «Galería» y «Vídeo o audio» (botón «+» o «/imagen», «/galería», «/vídeo»), y nada más.
  */
-const articleEditor = lexicalEditor({ features: () => [ParagraphFeature(), BoldFeature(), ItalicFeature(), LinkFeature({ enabledCollections: [] }),
+export const articleEditor = lexicalEditor({ features: () => [ParagraphFeature(), BoldFeature(), ItalicFeature(), LinkFeature({ enabledCollections: [] }),
   HeadingFeature({ enabledHeadingSizes: ['h2', 'h3'] }), BlockquoteFeature(), UnorderedListFeature(), OrderedListFeature(),
-  BlocksFeature({ blocks: [ImageBlock, GalleryBlock] }), FixedToolbarFeature(), InlineToolbarFeature()] });
+  BlocksFeature({ blocks: [ImageBlock, GalleryBlock, EmbedBlock] }), FixedToolbarFeature(), InlineToolbarFeature()] });
 
 type Rel = number | { id: number } | null | undefined;
 const ids = (value: unknown) => (Array.isArray(value) ? value : []).map(v => relationID(v as Rel)).filter((v): v is number => v !== null);
@@ -239,7 +239,7 @@ export const Articles: CollectionConfig = {
         { name: 'excerpt', label: 'Entradilla', type: 'textarea', required: true, ...help('Una o dos frases que resumen la noticia. Sale bajo el titular y en las tarjetas de la portada.') },
         { name: 'body', label: 'Texto', type: 'richText', required: true, editor: articleEditor,
           hooks: { beforeValidate: [({ value }) => toLexical(value) ?? value] },
-          ...help('Escribe o pega el texto. Puedes usar negrita, cursiva, enlaces, ladillos (títulos intermedios), citas y listas. Para meter una foto o una galería en el texto, pulsa «+» al principio de una línea vacía (o escribe «/») y elige «Imagen» o «Galería».') },
+          ...help('Escribe o pega el texto. Puedes usar negrita, cursiva, enlaces, ladillos (títulos intermedios), citas y listas. Para meter una foto, una galería o un vídeo o audio (YouTube, Vimeo, iVoox, Spotify) en el texto, pulsa «+» al principio de una línea vacía (o escribe «/») y elige «Imagen», «Galería» o «Vídeo o audio».') },
         { name: 'image', label: 'Foto principal', type: 'upload', relationTo: 'media',
           ...help('Elige una foto de Imágenes o súbela aquí con «Crear» (o arrastrándola): pide descripción, autoría, derechos y la declaración de derechos. Para encuadrarla en las tarjetas, abre la imagen y marca su punto de interés.') },
         { name: 'imageCaption', label: 'Pie de foto', type: 'textarea', maxLength: 300,

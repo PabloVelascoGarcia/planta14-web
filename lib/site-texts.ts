@@ -1,6 +1,6 @@
 import { contentSource } from "./content-source";
 import { cachedData } from "./data-cache";
-import { DEFAULT_MOTTOS, DEFAULT_PRINCIPLES, lettersEnabled } from "../cms/site-globals";
+import { DEFAULT_MOTTOS, DEFAULT_PRINCIPLES, DEFAULT_PRINCIPLES_INTRO, isLegacyPrinciples, lettersEnabled } from "../cms/site-globals";
 
 // Lemas, enlaces del pie y principios editoriales (ajustes globales del CMS). Sin CMS (demo) o si el ajuste aún no se ha
 // guardado, los valores iniciales.
@@ -32,11 +32,13 @@ export const getSiteTexts = cachedData("textos", readSiteTexts);
 const withoutLetters = <T extends { heading: string }>(sections: T[], letters: boolean) => letters ? sections : sections.filter(s => !/^cartas de los lectores/i.test(s.heading.trim()));
 export type Principles = { provisional: boolean; intro: string; sections: { heading: string; body: string }[] };
 export async function getPrinciples(): Promise<Principles> {
-  const defaults = { provisional: true, intro: "Estos son los compromisos con los que trabaja la redacción de Planta 14.", sections: DEFAULT_PRINCIPLES };
+  const defaults = { provisional: false, intro: DEFAULT_PRINCIPLES_INTRO, sections: DEFAULT_PRINCIPLES };
   if (contentSource() !== "payload") return { ...defaults, sections: withoutLetters(defaults.sections, false) };
   const { contentClient } = await import("./payload-content");
   const doc = await (await contentClient()).findGlobal({ slug: "principles", depth: 0, overrideAccess: true }).catch(() => null);
-  if (!doc) return { ...defaults, sections: withoutLetters(defaults.sections, await lettersEnabled(await contentClient())) };
+  // Sin guardar o con el texto provisional inicial: el texto nuevo (el afterRead del ajuste ya lo hace; esto cubre la
+  // lectura sin hooks).
+  if (!doc || isLegacyPrinciples(doc)) return { ...defaults, sections: withoutLetters(defaults.sections, await lettersEnabled(await contentClient())) };
   const sections = (doc.sections ?? []).filter(s => s?.heading && s?.body).map(s => ({ heading: s.heading, body: s.body }));
   return { provisional: doc.provisional !== false, intro: clean(doc.intro, ""), sections: withoutLetters(sections.length ? sections : defaults.sections, await lettersEnabled(await contentClient())) };
 }

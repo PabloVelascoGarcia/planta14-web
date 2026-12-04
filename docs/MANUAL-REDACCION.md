@@ -41,7 +41,7 @@ A la derecha, la **dirección** de la noticia se crea sola a partir del título;
 
 Se escribe o se pega como en un procesador de textos. La barra de arriba tiene el desplegable **Texto normal** (para
 convertir un párrafo en **Encabezado 2 / 3**, **Cita en bloque** o **lista**), **negrita**, *cursiva* y **enlace**.
-Para meter una foto o una galería dentro del texto, mira el apartado 6.
+Para meter una foto, una galería o un vídeo o audio dentro del texto, mira el apartado 6.
 
 ### Publicar ya o programar
 
@@ -110,12 +110,12 @@ sus noticias. Google solo la muestra cuando tiene al menos 2 noticias.
 La lista completa está en el menú, **Etiquetas**. Puedes corregir el nombre de una etiqueta (cambia en todas las
 noticias).
 
-## 6. Fotos y galerías dentro del texto
+## 6. Fotos, galerías, vídeo y audio dentro del texto
 
 En el **Texto**, deja el cursor en una línea vacía y escribe **/** (o pulsa el **+** que aparece a la izquierda de la
-línea). En el menú, elige **Imagen** o **Galería**.
+línea). En el menú, elige **Imagen**, **Galería** o **Vídeo o audio**.
 
-![Menú «/» con Imagen y Galería](img/manual-redaccion/05-menu-imagen-galeria.png)
+![Menú «/» con Imagen, Galería y Vídeo o audio](img/manual-redaccion/05-menu-imagen-galeria.png)
 
 - **Imagen:** una foto con **pie** (obligatorio) y **crédito** (si lo dejas vacío, se usa la autoría guardada con la
   foto). Si es un cartel o un documento, marca **Mostrar entera (cartel)**.
@@ -129,6 +129,28 @@ Las fotos del texto piden lo mismo que la principal: se eligen de **Imágenes** 
 descripción, autoría y la casilla de derechos. Sin derechos, la noticia no se puede publicar.
 
 ![Galería en el móvil](img/manual-redaccion/12-galeria-movil.png) ![Galería en grande](img/manual-redaccion/13-galeria-ampliada.png)
+
+### Vídeo o audio (YouTube, Vimeo, iVoox, Spotify)
+
+Para meter un vídeo o un audio en el texto (una entrevista larga en podcast, un pregón, un vídeo del club), elige
+**Vídeo o audio** en el menú **/** y rellena:
+
+- **Enlace:** el del vídeo o el audio. En la plataforma, pulsa **Compartir** → **Copiar enlace** y pégalo. Vale de
+  **YouTube**, **Vimeo**, **iVoox** y **Spotify**. En iVoox y Spotify, el enlace del **episodio** (no el del programa
+  entero). Si el vídeo de YouTube debe empezar en un minuto concreto, usa el enlace «compartir desde el minuto…».
+- **Título:** qué es, en pocas palabras («Entrevista completa con…», «El pregón, en vídeo»).
+- **Pie (opcional):** la duración, la fecha de la grabación o lo que ayude a decidir si escucharlo.
+
+![Vídeo o audio en el texto, en el CMS](img/manual-redaccion/08-video-audio-cms.png)
+
+En la web sale un recuadro con el título y el botón **Reproducir vídeo** o **Escuchar**. El reproductor de YouTube,
+Vimeo, iVoox o Spotify **solo se carga cuando el lector lo pulsa**: así la página va más rápida y nadie recibe datos del
+lector hasta que decide verlo (YouTube, además, en su modo sin cookies). Se adapta al móvil. Debajo, el enlace **Abrir
+en…** lleva al original.
+
+![Vídeo o audio en el móvil, antes de pulsar](img/manual-redaccion/22-video-audio-movil.png)
+
+Si el enlace no es de una de esas cuatro plataformas, el CMS avisa al guardar y no deja publicar.
 
 ## 7. La foto principal
 
@@ -261,7 +283,38 @@ Si en **Buscadores → Imagen para redes** eliges otra foto, se usa esa foto con
 la foto, la imagen se renueva sola. WhatsApp y Facebook guardan su propia copia unas horas: un enlace ya compartido
 puede tardar en cambiar.
 
-## 10. Dudas frecuentes
+## 10. El magazine
+
+El magazine es la revista de Planta 14: **reportajes, entrevistas y columnas** para leer con tiempo, con aspecto de
+revista (fondo oscuro, letra grande y fotos a todo el ancho). Lo escribe solo la redacción.
+
+Mientras la administración no lo abra al público, **no se ve en la web**: puedes ir preparando y publicando piezas sin
+que nadie las vea.
+
+**Cómo publicar una pieza:**
+
+1. En el menú de la izquierda, **Magazine** → **Crear nuevo**.
+2. Rellena **Título**, **Entradilla** y **Texto**, como en una noticia. El texto admite lo mismo: negrita, cursiva,
+   enlaces, ladillos, citas, listas e **Imagen**, **Galería** y **Vídeo o audio** (apartado 6). En una entrevista, pon
+   las preguntas en **negrita**.
+3. A la derecha, elige el **Tipo de pieza** (**Reportaje**, **Entrevista** o **Columna**) y el **Autor** (las mismas
+   firmas que en las noticias).
+4. Pon una **Foto principal**: en el magazine sale en grande, a todo el ancho. Pide lo mismo que en las noticias
+   (descripción, autoría y la casilla de derechos) y sigue la misma norma para las **imágenes hechas con IA**
+   (apartado 7).
+5. Guarda con **Guardar borrador** y pulsa **Vista previa** (arriba, el botón que la abre en otra pestaña) para verla
+   con el aspecto del magazine. Cuando esté lista, **Publicar cambios**.
+
+![Una pieza del magazine en el CMS](img/manual-redaccion/23-magazine-cms.png)
+
+Las piezas no llevan concejo, sección ni etiquetas, y no salen en la portada del periódico como noticias. Cuando el
+magazine esté abierto, tendrá su propia portada con las últimas piezas, un enlace en el menú y un bloque en la portada
+del periódico. Lo que publiques, corrijas o despubliques se verá al momento, como en las noticias.
+
+![Una pieza del magazine en la web](img/manual-redaccion/24-magazine-pieza.png)
+![Portada del magazine](img/manual-redaccion/25-magazine-portada.png)
+
+## 11. Dudas frecuentes
 
 - **¿Tengo que rellenar todo esto?** No. Solo lo obligatorio. Lo demás, cuando ayude.
 - **La noticia no sale en un concejo:** comprueba «Otros concejos» y que «Mostrar en la página del concejo» (pestaña
@@ -277,7 +330,7 @@ puede tardar en cambiar.
   ella.
 
 <!-- solo-administracion -->
-## 11. Para la administración
+## 12. Para la administración
 
 Este apartado solo lo ve la administración.
 
@@ -295,6 +348,12 @@ Este apartado solo lo ve la administración.
   en el inicio del CMS y una línea en tu resumen de las 8:00 (solo para la administración). Si dice que **la clave ha
   caducado o no es válida**, es la de AEMET, que caduca cada 3 meses: pide una nueva en su web de datos abiertos y
   cámbiala en el servidor.
+- **Magazine:** se abre al público en **Globales** → **Magazine**: marca **Magazine activo** y guarda. Ahí también se
+  cambian su **Nombre** (sale en su cabecera, en el menú y en la portada) y su **Lema**. Mientras esté desmarcado, el
+  magazine no sale en menús, portada, buscador ni en el mapa del sitio para los buscadores, y sus páginas dan «no
+  encontrada»; la redacción y la administración lo ven con **Vista previa** (la portada del magazine con los
+  borradores está en la dirección de la web terminada en «/vista-previa/magazine»). Desmarcarlo lo vuelve a ocultar al
+  momento.
 - **Campos internos:** el identificador de origen, la procedencia y el lote de la noticia, y los datos internos de
   imágenes, fiestas, patrimonio, rutas y servicios (identificadores de importación y datos de la copia pública de cada
   imagen) solo los ve la administración.

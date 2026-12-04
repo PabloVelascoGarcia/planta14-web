@@ -657,7 +657,8 @@ Los tres se cambian en el CMS, en la barra lateral, sección **Globales**. La re
 
 **Principios editoriales** (Globales → **Principios editoriales**, página `/principios`, enlazada en el pie):
 - **Entradilla** y **Principios** (título y texto de cada uno; párrafos separados por una línea en blanco). Puedes añadir, quitar y reordenar principios.
-- El texto inicial es **provisional** y sale con el aviso «Texto provisional pendiente de revisión.». Cuando esté revisado, desmarca **Mostrar el aviso** y guarda.
+- El texto es el aprobado el 4/12/2026 (seis principios: «Cerca de la gente», «Mirada positiva, sin esconder nada», «Criterio propio», «Todas las voces», «Rigor y rectificación» y «Respeto»), sin aviso de provisional. Si en el CMS seguía guardado el texto provisional inicial sin cambios, la web y el CMS ya muestran el nuevo; al guardar, queda guardado el nuevo.
+- **Mostrar el aviso «Texto provisional pendiente de revisión.»**: solo si en algún momento se vuelve a revisar el texto.
 
 
 ## 24. Concejo activo o no activo, «Útil» por concejo y «Fiestas esta semana»

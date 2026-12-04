@@ -58,5 +58,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const multimediaRoutes = (await getGalleryArticles()).length >= MULTIMEDIA_MIN ? [{ url: `${baseUrl}/multimedia` }] : [];
   // Fiestas publicadas con fecha confirmada (las mismas que se ven en la web).
   const fiestaRoutes = (await (await import("@/lib/fiestas")).getFiestas()).map(f => ({ url: `${baseUrl}/fiestas/${f.slug}` }));
-  return [...staticRoutes, ...fiestaRoutes, ...utilRoutes, ...articleRoutes, ...tagRoutes, ...multimediaRoutes, ...comarcaRoutes, ...concejoRoutes, ...topicRoutes, ...authorRoutes, ...municipalRoutes];
+  // Magazine: solo con «Magazine activo» (si no, ni su portada ni sus piezas).
+  const magazinePieces = await (await import("@/lib/magazine-content")).publicMagazinePieces();
+  const magazineRoutes = (await (await import("@/lib/magazine-content")).getMagazineSettings()).active
+    ? [{ url: `${baseUrl}/magazine` }, ...magazinePieces.map(p => ({ url: `${baseUrl}/magazine/${p.slug}`, ...(p.publishedAt ? { lastModified: new Date(p.publishedAt) } : {}) }))] : [];
+  return [...staticRoutes, ...magazineRoutes, ...fiestaRoutes, ...utilRoutes, ...articleRoutes, ...tagRoutes, ...multimediaRoutes, ...comarcaRoutes, ...concejoRoutes, ...topicRoutes, ...authorRoutes, ...municipalRoutes];
 }

@@ -2,7 +2,7 @@
 import { DEFAULT_MOTTOS } from '../cms/site-globals.ts';
 
 export async function run(ctx) {
-  const { users, web, passed, assert, browser, signIn, page } = ctx;
+  const { payload, users, web, passed, assert, browser, signIn, page } = ctx;
   const text = html => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
   // Texto de un lema (la frase lateral va en dos líneas, con <br/>).
   const motto = (html, place) => text(html.split(`data-motto="${place}">`)[1]?.split('</p>')[0] ?? '');
@@ -38,18 +38,41 @@ export async function run(ctx) {
   assert.equal((await setGlobal('footer-settings', { whatsapp: 'https://whatsapp.com/channel/PRUEBA123' })).status, 200);
   assert.ok(footerOf(await page(`${web}/`)).includes('href="https://whatsapp.com/channel/PRUEBA123"'), 'WhatsApp link in «Participa»');
 
-  // /principios: aviso provisional que se quita desde el CMS (solo administración).
-  const principles = await page(`${web}/principios`);
-  assert.ok(principles.includes('data-principles-provisional') && principles.includes('Texto provisional pendiente de revisión.'), 'provisional notice');
-  for (const h of ['Independencia editorial', 'Información, opinión y publicidad, separadas', 'Contenido institucional identificado', 'Rectificaciones', 'Protección de las fuentes']) assert.ok(principles.includes(`<h2>${h}</h2>`), h);
-  assert.ok(!principles.includes('<h2>Cartas de los lectores</h2>'), 'with letters off, no letters section (it stays in the CMS)');
+  // /principios: el texto del 4/12, sin aviso de provisional. Si lo guardado es aún el texto provisional inicial (sin
+  // tocar), se muestra el nuevo sin cambiar la base de datos; lo que haya cambiado la administración se respeta.
+  const NEW = ['Cerca de la gente', 'Mirada positiva, sin esconder nada', 'Criterio propio', 'Todas las voces', 'Rigor y rectificación', 'Respeto'];
+  const OLD = ['Independencia editorial', 'Información, opinión y publicidad, separadas', 'Contenido institucional identificado', 'Rectificaciones', 'Protección de las fuentes'];
+  const checkNew = (html, label) => {
+    assert.ok(!html.includes('data-principles-provisional') && !html.includes('Texto provisional pendiente de revisión.'), `${label}: no provisional notice`);
+    assert.ok(html.includes('Planta 14 nace para contar las Cuencas desde dentro') && html.includes('no publicamos nada que busque solo hacer daño.'), `${label}: new text`);
+    assert.deepEqual([...html.matchAll(/<h2>([^<]+)<\/h2>/g)].map(m => m[1]).filter(h => NEW.includes(h) || OLD.includes(h)), NEW, `${label}: the six new principles, in order, none of the old ones`);
+  };
+  checkNew(await page(`${web}/principios`), 'initial');
+  const legacy = { provisional: true, intro: 'Estos son los compromisos con los que trabaja la redacción de Planta 14.', sections: [
+    { heading: 'Independencia editorial', body: 'Planta 14 decide qué publica con criterio periodístico propio. Ningún anunciante, institución ni ayuntamiento con espacio en la web decide sobre las informaciones de la redacción.' },
+    { heading: 'Información, opinión y publicidad, separadas', body: 'Las noticias cuentan hechos comprobados. Las opiniones van firmadas y en la sección de Opinión. La publicidad se identifica siempre como tal y no se presenta como información.' },
+    { heading: 'Contenido institucional identificado', body: 'Lo que publican los ayuntamientos en su espacio aparece siempre marcado como contenido del ayuntamiento, distinto de las informaciones de Planta 14. La redacción puede retirarlo indicando el motivo.' },
+    { heading: 'Rectificaciones', body: 'Si publicamos un error, lo corregimos de forma visible e indicamos qué se ha cambiado. Puedes pedir una rectificación desde la página de contacto.' },
+    { heading: 'Cartas de los lectores', body: 'Publicamos cartas de lectores identificados con nombre, apellidos y concejo. Comprobamos su identidad antes de publicarlas y no publicamos su DNI ni su teléfono.' },
+    { heading: 'Protección de las fuentes', body: 'Protegemos la identidad de quienes nos dan información con la condición de no ser citados.' },
+  ] };
+  // Como en pruebas: el texto provisional guardado tal cual en la base de datos (sin hooks).
+  const stored = await payload.db.findGlobal({ slug: 'principles', req: {} }).catch(() => null);
+  legacy.sections = legacy.sections.map((section, i) => ({ id: `legado${i}${Date.now().toString(16)}`, ...section }));
+  if (stored?.id) await payload.db.updateGlobal({ slug: 'principles', data: legacy, req: {} }); else await payload.db.createGlobal({ slug: 'principles', data: legacy, req: {} });
+  await ctx.revalidate();
+  checkNew(await page(`${web}/principios`), 'old provisional text still stored');
+  const inCms = await payload.findGlobal({ slug: 'principles', overrideAccess: true });
+  assert.ok(inCms.provisional === false && inCms.sections[0].heading === 'Cerca de la gente', 'the CMS also shows the new text (saving stores it)');
   assert.equal((await setGlobal('principles', { provisional: false }, editorCookie)).status, 403);
-  assert.equal((await setGlobal('principles', { provisional: false, intro: 'Entradilla revisada.' })).status, 200);
+  assert.equal((await setGlobal('principles', { provisional: true, intro: 'Entradilla revisada.', sections: inCms.sections })).status, 200);
   const revised = await page(`${web}/principios`);
-  assert.ok(!revised.includes('data-principles-provisional') && revised.includes('Entradilla revisada.') && revised.includes('<h2>Rectificaciones</h2>'), 'notice removed from the CMS');
+  assert.ok(revised.includes('data-principles-provisional') && revised.includes('Entradilla revisada.') && revised.includes('<h2>Rigor y rectificación</h2>'), 'edited by the administration: respected (notice back on)');
+  assert.equal((await setGlobal('principles', { provisional: false, intro: inCms.intro, sections: inCms.sections })).status, 200);
+  checkNew(await page(`${web}/principios`), 'saved from the CMS');
   // El sitemap solo se publica con SITE_INDEXABLE=true (aquí no): se comprueba que la ruta está en su lista.
   assert.ok((await import('node:fs')).readFileSync('app/(frontend)/sitemap.ts', 'utf8').includes('"/principios"'), 'in the sitemap routes');
-  passed('mottos editable in the CMS (administration only): three initial mottos without final full stop, each placed under the masthead, as the side phrase or in the footer; WhatsApp link only when set (WhatsApp links only); /principios editable, with a removable «Texto provisional pendiente de revisión.» notice, linked in the footer');
+  passed('mottos editable in the CMS (administration only): three initial mottos without final full stop, each placed under the masthead, as the side phrase or in the footer; WhatsApp link only when set (WhatsApp links only); /principios with the new text (six principles, no provisional notice), also when the old provisional text is still stored, editable by the administration only, linked in the footer');
 
   // Maquetación: 4 columnas en escritorio, 2 en tableta, apiladas en móvil; zonas táctiles de 44 px; contraste AA.
   const layout = async (width, height) => {

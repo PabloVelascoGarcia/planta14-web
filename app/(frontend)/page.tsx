@@ -14,6 +14,7 @@ import { contentSource } from "@/lib/content-source";
 import { frontPage } from "@/lib/front-page";
 import { getMunicipalSpaces } from "@/lib/municipal-content";
 import { fiestaDates, fiestasDaysBefore, getFiestas, madridToday, thisWeek } from "@/lib/fiestas";
+import { getMagazineSettings, publicMagazinePieces } from "@/lib/magazine-content";
 
 // Ya hecha y renovada como mucho cada minuto (y al momento al publicar: cms/revalidate.ts).
 export const revalidate = 60;
@@ -33,6 +34,7 @@ export default async function Home() {
   // «Fiestas esta semana»: solo texto (sin carteles), desde N días antes (ajuste del CMS) hasta su último día. Sin fiestas,
   // no sale. Solo publicadas y con fecha confirmada (getFiestas ya deja fuera los borradores y «Fecha pendiente»).
   const [allFiestas, daysBefore] = await Promise.all([getFiestas(), fiestasDaysBefore()]);
+  const magazine = { ...(await getMagazineSettings()), pieces: (await publicMagazinePieces()).slice(0, 3) };
   const weekFiestas = thisWeek(allFiestas, madridToday(), daysBefore).slice(0, 6);
   // Un bloque sin contenido no se pinta (ni su título ni «Ver todo»); el que queda solo en su fila ocupa todo el ancho.
   const agendaItems = await getAgendaItems(4);
@@ -115,6 +117,22 @@ export default async function Home() {
         <div className="mt-3 flex flex-wrap items-end justify-between gap-5"><div><h2 className="font-serif text-4xl font-black">El semanal de Planta 14</h2><p className="mt-3 text-sm text-steel">Protagonistas y reportajes. Historias para leer con tiempo.</p></div><Link href="/niebla" className="text-sm font-bold">Explorar el magazine ↗</Link></div>
         <nav className="mt-5 flex flex-wrap gap-5 text-sm" aria-label="Propuestas del semanal"><Link href="/niebla/adrian-barbon">Protagonistas: Adrián Barbón ↗</Link><Link href="/niebla/volver-a-la-tierra">Reportaje: Volver a la tierra ↗</Link><Link href="/niebla/la-fiesta-antes-de-la-fiesta">Reportaje: La fiesta antes de la fiesta ↗</Link></nav>
         <p className="mt-4 text-xs text-steel">Propuestas editoriales de demostración; entrevistas y reportajes pendientes de realización.</p>
+      </section> : null}
+
+      {/* Magazine: solo con «Magazine activo» y alguna pieza publicada. */}
+      {magazine.pieces.length ? <section className="magazine-band mt-12" aria-labelledby="magazine-band-title" data-block="magazine">
+        <div className="container-p14 py-10">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <h2 id="magazine-band-title" className="font-serif text-4xl font-black sm:text-5xl"><Link href="/magazine">{magazine.name}</Link></h2>
+            <Link href="/magazine" className="text-sm font-bold">Ver {magazine.name} ↗</Link>
+          </div>
+          {magazine.tagline ? <p className="mt-2 text-[15px] text-[#cfc8bc]">{magazine.tagline}</p> : null}
+          <div className="mt-7 grid gap-8 md:grid-cols-3">{magazine.pieces.map(piece => <article key={piece.id}>
+            {piece.image ? <Link href={`/magazine/${piece.slug}`} tabIndex={-1} aria-hidden="true"><img src={piece.image.url} srcSet={piece.image.srcSet} sizes={piece.image.srcSet ? "(min-width: 768px) 33vw, calc(100vw - 32px)" : undefined} alt="" loading="lazy" decoding="async" width={600} height={400} className="aspect-[3/2] w-full object-cover" style={piece.image.focus ? { objectPosition: piece.image.focus } : undefined} /></Link> : null}
+            <p className="mt-3 text-[11px] font-black uppercase tracking-[0.18em] text-[#e3a37f]">{piece.kindLabel}</p>
+            <h3 className="mt-1 font-serif text-2xl font-bold leading-tight"><Link href={`/magazine/${piece.slug}`}>{piece.title}</Link></h3>
+          </article>)}</div>
+        </div>
       </section> : null}
 
       <section className="container-p14 mt-12 grid gap-8 lg:grid-cols-[1fr_300px]">

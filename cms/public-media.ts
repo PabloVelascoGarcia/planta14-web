@@ -162,7 +162,9 @@ async function publicCopyComplete(doc: MediaFile, key: string, bucket: string) {
 /** Published documents that reference the image. Indexed relationship columns, no full scan of content. */
 export async function countPublishedUses(payload: Payload, id: number, req?: PayloadRequest) {
   const published = { _status: { equals: 'published' } } as const;
-  const [articles, municipal, spaces, festivals, heritage] = await Promise.all([
+  // Magazine: solo con «Magazine activo» (mientras está oculto, sus fotos no tienen copia pública si nada más las usa).
+  const magazineActive = Boolean((await payload.findGlobal({ slug: 'magazine-settings', depth: 0, overrideAccess: true, req }).catch(() => null))?.active);
+  const [articles, municipal, spaces, festivals, heritage, magazine] = await Promise.all([
     payload.count({ collection: 'articles', overrideAccess: true, req, where: { and: [published, { or: [{ image: { equals: id } }, { seoImage: { equals: id } }, { bodyImages: { in: [id] } }] }] } }),
     payload.count({ collection: 'municipal-content', overrideAccess: true, req, where: { and: [published, { 'withdrawal.withdrawn': { not_equals: true } }, { image: { equals: id } }] } }),
     // Foto de cabecera y escudo de la identidad visual de un espacio municipal publicado.
@@ -171,8 +173,9 @@ export async function countPublishedUses(payload: Payload, id: number, req?: Pay
     payload.count({ collection: 'festivals', overrideAccess: true, req, where: { and: [published, { image: { equals: id } }] } }),
     // Foto de una ficha de patrimonio publicada («Útil»).
     payload.count({ collection: 'heritage', overrideAccess: true, req, where: { and: [{ published: { equals: true } }, { image: { equals: id } }] } }),
+    magazineActive ? payload.count({ collection: 'magazine', overrideAccess: true, req, where: { and: [published, { or: [{ image: { equals: id } }, { bodyImages: { in: [id] } }] }] } }) : { totalDocs: 0 },
   ]);
-  return articles.totalDocs + municipal.totalDocs + spaces.totalDocs + festivals.totalDocs + heritage.totalDocs;
+  return articles.totalDocs + municipal.totalDocs + spaces.totalDocs + festivals.totalDocs + heritage.totalDocs + magazine.totalDocs;
 }
 
 /**

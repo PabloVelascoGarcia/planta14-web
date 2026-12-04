@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { safeHref, type LexicalNode, type LexicalState } from "@/lib/rich-text";
 import { BodyGallery, BodyImageFigure, type BodyImage } from "@/components/body-media";
+import { MediaEmbed } from "@/components/media-embed";
 
 // Pinta el texto de una noticia con el diseño público. Solo los elementos permitidos en el CMS; el resto se ignora.
 // Un párrafo de texto simple sale como <p>texto</p>, igual que antes del texto enriquecido.
@@ -36,8 +37,10 @@ function renderNode(node: LexicalNode, key: number): ReactNode {
       return <a key={key} href={href} className="text-copper underline underline-offset-2" {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{renderChildren(node.children)}</a>;
     }
     case "block": {
-      // Bloques «Imagen» y «Galería», ya resueltos a sus imágenes públicas; un bloque sin imagen pública no sale.
-      const f = node.fields as unknown as { blockType?: string; image?: BodyImage; caption?: string; credit?: string; poster?: boolean; images?: { image?: BodyImage; caption?: string; credit?: string }[] } | undefined;
+      // Bloques «Imagen», «Galería» y «Vídeo o audio», ya resueltos a sus imágenes públicas; un bloque sin imagen pública no sale.
+      const f = node.fields as unknown as { blockType?: string; image?: BodyImage; caption?: string; credit?: string; poster?: boolean; images?: { image?: BodyImage; caption?: string; credit?: string }[]; url?: string; title?: string } | undefined;
+      // «Vídeo o audio»: el reproductor solo se carga al pulsar.
+      if (f?.blockType === "video-audio" && f.url) return <MediaEmbed key={key} url={f.url} title={f.title ?? ""} caption={f.caption} />;
       if (f?.blockType === "imagen" && f.image?.url) return <BodyImageFigure key={key} image={f.image} caption={f.caption ?? ""} credit={f.credit ?? ""} poster={f.poster} />;
       if (f?.blockType === "galeria") {
         const images = (f.images ?? []).filter(item => item.image?.url).map(item => ({ image: item.image!, caption: item.caption ?? "", credit: item.credit ?? "" }));

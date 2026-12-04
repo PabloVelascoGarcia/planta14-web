@@ -22,7 +22,7 @@ function twoLines(text: string) {
   return <>{text.slice(0, cut)}<br />{text.slice(cut + 1)}</>;
 }
 
-export function Header({ sectionNames = demoTopics, townSlugs = visibleTowns().map(t => t.slug), navigationTerritories = territories, demo = true, tagline = "Una voz para las Cuencas", sideNote = "Donde otros no llegan", multimedia = false }: { sectionNames?: string[]; townSlugs?: string[]; navigationTerritories?: Record<string, string[]>; demo?: boolean; tagline?: string; sideNote?: string; multimedia?: boolean }) {
+export function Header({ sectionNames = demoTopics, townSlugs = visibleTowns().map(t => t.slug), navigationTerritories = territories, demo = true, tagline = "Una voz para las Cuencas", sideNote = "Donde otros no llegan", multimedia = false, magazine = null }: { sectionNames?: string[]; townSlugs?: string[]; navigationTerritories?: Record<string, string[]>; demo?: boolean; tagline?: string; sideNote?: string; multimedia?: boolean; magazine?: string | null }) {
   const pathname = usePathname();
   // `townSlugs`: concejos con espacio municipal activo (su página, su panel y su «Útil» llevan su propia cabecera).
   if (townSlugs.some(slug => pathname === `/${slug}` || pathname === `/${slug}/panel` || pathname === `/${slug}/util`)) return null;
@@ -56,6 +56,8 @@ export function Header({ sectionNames = demoTopics, townSlugs = visibleTowns().m
             {multimedia ? <Link href="/multimedia" data-nav-multimedia>Multimedia</Link> : null}
             <Link href="/fiestas">Fiestas</Link>
             <Link href="/util">Útil</Link>
+          {magazine ? <Link href="/magazine" data-nav-magazine>{magazine}</Link> : null}
+            {magazine ? <Link href="/magazine" data-nav-magazine>{magazine}</Link> : null}
           </nav>
         </details>
         <nav aria-label="Secciones destacadas" className="desktop-topics">
