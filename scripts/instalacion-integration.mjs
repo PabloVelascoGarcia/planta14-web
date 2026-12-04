@@ -76,7 +76,7 @@ try {
   const opinion = sections.find(s => s.slug === 'opinion');
   await payload.update({ collection: 'sections', id: opinion.id, overrideAccess: true, data: { name: 'Opinión y tribuna' } });
   const mieres = (await all('municipal-spaces')).find(s => s.legacyID === 'mieres');
-  await payload.update({ collection: 'municipal-spaces', id: mieres.id, overrideAccess: true, data: { subscription: { status: 'active', startsAt: '2026-12-04', endsAt: null } } });
+  await payload.update({ collection: 'municipal-spaces', id: mieres.id, overrideAccess: true, data: { subscription: { status: 'active', startsAt: '2099-12-04', endsAt: null } } });
   const before = await counts();
   const second = await loadStructure(payload);
   assert.deepEqual(second.created, { sections: 0, towns: 0, 'municipal-spaces': 0 });
