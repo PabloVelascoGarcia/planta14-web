@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planta 14 · Una voz para las Cuencas</title>
+<meta name="description" content="Planta 14. Una voz para las Cuencas. Muy pronto.">
+<meta property="og:title" content="Planta 14 · Una voz para las Cuencas">
+<meta property="og:description" content="Muy pronto.">
+<meta name="theme-color" content="#0f0d0c">
+<style>
+  :root{--carbon:#0f0d0c;--papel:#f3efe8;--gris:#9c958c;--teja:#c4673b}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{background:var(--carbon);color:var(--papel);font-family:Georgia,"Times New Roman",serif;
+       min-height:100vh;display:flex;flex-direction:column;overflow:hidden;position:relative}
+  .lampara{position:absolute;left:50%;top:7vh;transform:translateX(-50%);z-index:3;width:38px;height:38px;border-radius:50%;
+         background:radial-gradient(circle at 50% 50%,#fffaf0 0 22%,#ffe2b0 34%,#e9a85c 52%,#5b4330 60%,#2b2420 72%,#1a1614 100%);
+         box-shadow:0 0 0 3px #2b2521,0 0 24px 8px rgba(255,205,140,.45),0 0 90px 30px rgba(255,180,110,.14);
+         animation:parpadeo 7s infinite}
+  @keyframes parpadeo{0%,100%{opacity:1}48%{opacity:1}50%{opacity:.82}52%{opacity:1}}
+  .haz-wrap{position:absolute;inset:0;z-index:1;pointer-events:none;filter:blur(14px)}
+  .haz-gira{position:absolute;inset:0;transform-origin:50% calc(7vh + 19px);animation:barrido 11s ease-in-out infinite}
+  .haz{position:absolute;left:50%;top:calc(7vh + 19px);width:min(150vw,1500px);height:105vh;margin-left:calc(min(150vw,1500px) / -2);
+       background:radial-gradient(ellipse 38% 62% at 50% 58%,rgba(255,214,160,.20),rgba(255,200,140,.08) 45%,transparent 72%),
+                  linear-gradient(to bottom,rgba(255,220,170,.28),rgba(255,205,150,.09) 55%,transparent 92%);
+       clip-path:polygon(49% 0,51% 0,82% 100%,18% 100%)}
+  @keyframes barrido{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+  .polvo{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:.35;
+         background-image:radial-gradient(1px 1px at 20% 30%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 70% 45%,#fff 50%,transparent 51%),
+         radial-gradient(1px 1px at 45% 70%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 60% 20%,#fff 50%,transparent 51%),
+         radial-gradient(1px 1px at 35% 55%,#fff 50%,transparent 51%);animation:flota 20s linear infinite}
+  @keyframes flota{from{transform:translateY(0)}to{transform:translateY(-40px)}}
+  .top{position:relative;z-index:4;padding:22px 28px;font:600 11px/1 system-ui,-apple-system,"Segoe UI",sans-serif;
+       letter-spacing:.22em;text-transform:uppercase;color:var(--gris)}
+  main{position:relative;z-index:4;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12vh 16px 40px}
+  h1{font-weight:900;font-size:clamp(64px,15vw,168px);line-height:.9;letter-spacing:-.02em;text-shadow:0 0 40px rgba(255,200,140,.12)}
+  .lema{margin-top:22px;font:500 clamp(11px,1.6vw,15px)/1 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.42em;text-transform:uppercase;color:#cfc6ba;padding-left:.42em}
+  .raya{width:64px;height:2px;background:var(--teja);margin:42px auto}
+  .pronto{font-size:clamp(24px,3.6vw,36px);font-style:italic}
+  .santa{display:none;position:relative;z-index:4;text-align:center;padding:0 16px;font-size:clamp(17px,1.5vw,19px);line-height:1.65;color:#e6c9a4}
+  .santa.on{display:block}
+  .trailara{font-style:italic;color:#cdb08c}
+  footer{position:relative;z-index:4;padding:24px 16px 30px;text-align:center;font:400 13px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--gris)}
+  footer a{color:var(--papel);text-decoration:none;border-bottom:1px solid rgba(243,239,232,.35)}
+  footer a:hover{border-color:var(--teja)}
+  @media (max-width:520px){.top{padding:18px 16px;font-size:10px}.lampara{width:30px;height:30px}.haz{top:calc(7vh + 15px)}.haz-gira{transform-origin:50% calc(7vh + 15px)}}
+  @media (prefers-reduced-motion:reduce){.haz-gira,.lampara,.polvo{animation:none}}
+</style>
+</head>
+<body>
+  <div class="haz-wrap" aria-hidden="true"><div class="haz-gira"><div class="haz"></div></div></div>
+  <div class="polvo" aria-hidden="true"></div>
+  <div class="lampara" aria-hidden="true"></div>
+  <div class="top">Asturias</div>
+  <main>
+    <h1>Planta 14</h1>
+    <p class="lema">Una voz para las Cuencas</p>
+    <div class="raya" aria-hidden="true"></div>
+    <p class="pronto">Muy pronto</p>
+  </main>
+  <p class="santa" id="santa">4 de diciembre.<br>Feliz Santa Bárbara bendita, patrona de los mineros.<br><span class="trailara">Trailará lará, trailará…</span></p>
+  <footer>¿Tienes algo que contar? Escríbenos a <a href="mailto:info@planta14.com">info@planta14.com</a></footer>
+  <script>
+    (function(){var d=new Date();if(d.getMonth()===11&&d.getDate()===4){document.getElementById('santa').className='santa on';}})();
+  </script>
+</body>
+</html>

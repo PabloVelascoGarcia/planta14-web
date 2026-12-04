@@ -146,6 +146,8 @@ services:
       # Tras la salida: el dominio anterior (pruebas.planta14.com) redirige al actual.
       CADDY_PREVIOUS_DOMAIN_REDIRECT: ${CADDY_PREVIOUS_DOMAIN_REDIRECT:-off}
       SITE_PREVIOUS_DOMAIN: ${SITE_PREVIOUS_DOMAIN:-}
+      # Página de espera en planta14.com mientras la web está en pruebas.planta14.com (on/off; ver Caddyfile.production).
+      PLANTA14_TEASER: ${PLANTA14_TEASER:-off}
     ports:
       - "${HTTP_BIND:-0.0.0.0}:80:80"
       - "${HTTPS_BIND:-0.0.0.0}:443:443"
@@ -158,6 +160,8 @@ services:
       - ${CADDY_LOG_DIR:-/var/log/planta14/caddy}:/var/log/caddy
       # Modo mantenimiento: Caddy rechaza las escrituras mientras exista "activo" (ver Caddyfile.production).
       - ${MAINTENANCE_DIR:-/srv/planta14/mantenimiento}:/srv/mantenimiento:ro
+      # Página de espera de planta14.com (PLANTA14_TEASER=on).
+      - ./teaser:/srv/teaser:ro
     networks: [edge]
     security_opt: ["no-new-privileges:true"]
     logging: { driver: json-file, options: { max-size: "10m", max-file: "5" } }

@@ -35,6 +35,12 @@ deploy_init() { # ARCHIVO_ENV
           || die "CADDY_PREVIOUS_DOMAIN_REDIRECT=on necesita SITE_PREVIOUS_DOMAIN (p. ej. pruebas.planta14.com), distinto de SITE_DOMAIN" ;;
     *) die "CADDY_PREVIOUS_DOMAIN_REDIRECT debe ser \"on\" u \"off\"" ;;
   esac
+  case ${PLANTA14_TEASER:-off} in
+    off) ;;
+    on) [[ ${SITE_DOMAIN:-} != planta14.com && ${SITE_DOMAIN:-} != www.planta14.com ]] \
+          || die "PLANTA14_TEASER=on es la página de espera de planta14.com: con SITE_DOMAIN=planta14.com ponlo en off (docs/PASO-A-PLANTA14.md)" ;;
+    *) die "PLANTA14_TEASER debe ser \"on\" u \"off\"" ;;
+  esac
   if [[ ${BACKUP_ENCRYPTION:-none} == none && ${DEPLOY_ALLOW_UNENCRYPTED_BACKUP:-0} != 1 ]]; then
     die "En producción las copias van cifradas: define BACKUP_ENCRYPTION=age y BACKUP_AGE_RECIPIENT"
   fi

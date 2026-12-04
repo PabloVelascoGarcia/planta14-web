@@ -1,7 +1,11 @@
 # Paso de pruebas.planta14.com a planta14.com
 
-Para Claude Code en el PC de Pablo (Code local), con el agente SSH cargado. **Se prepara, no se ejecuta todavía:** el
-DNS de planta14.com no se toca hasta que Pablo lo apruebe.
+Para Claude Code en el PC de Pablo (Code local), con el agente SSH cargado. **Se prepara, no se ejecuta todavía.**
+
+**El DNS ya está cambiado:** `planta14.com` y `www.planta14.com` apuntan a 87.106.30.18. Hasta el día del paso,
+planta14.com sirve la **página de espera** («Muy pronto») desde el mismo Caddy, con su certificado de Let's Encrypt
+(`PLANTA14_TEASER=on`, ver `docs/INSTALAR-V2-TEASER.md`). El día del paso basta con apagar la página de espera y
+activar la configuración de producción en el `.env` (apartado 4): no hay que tocar el DNS.
 
 ## 0. Qué es y qué no es
 
@@ -21,6 +25,7 @@ DNS de planta14.com no se toca hasta que Pablo lo apruebe.
 | `CADDY_PREVIOUS_DOMAIN_REDIRECT` | `off` | `on` |
 | `SITE_PREVIOUS_DOMAIN` | (vacío) | `pruebas.planta14.com` |
 | `OFFSITE_PREFIX` (copias externas) | `planta14/pruebas` | `planta14/produccion` |
+| `PLANTA14_TEASER` (página de espera en planta14.com) | `on` | `off` |
 
 **Qué cambia con la de producción.**
 - **Contraseña y buscadores.** Desaparecen la contraseña común y el «noindex». `robots.txt` permite indexar y enlaza
@@ -49,39 +54,38 @@ DNS de planta14.com no se toca hasta que Pablo lo apruebe.
    (`docs/MANUAL-OPERACION.md`).
 3. **Prueba de carga** (apartado 7) superada.
 4. **Ensayo general** (apartado 3) superado.
-5. **Captura de todos los registros DNS** de planta14.com en el panel de IONOS (Dominios y SSL → planta14.com → DNS).
-   Guárdala: es la vuelta atrás del DNS.
-6. **¿Hay una redirección de dominio en IONOS?** Si planta14.com tiene configurada una «Redirección» (Dominios →
-   planta14.com → Uso del dominio / Redirección), hay que quitarla el día del paso: si no, IONOS sigue respondiendo él
-   y el registro A no sirve. Anótalo.
-7. **¿Hay un registro CAA?** Si existe para planta14.com, debe permitir `letsencrypt.org`; si no, el certificado no
-   se emitirá. Si no hay ninguno, no hace falta añadirlo.
-8. Avisa a la redacción de la hora: unos minutos sin poder guardar (modo mantenimiento) y volver a entrar después.
+5. **DNS y certificado, ya comprobados con la página de espera:** `https://planta14.com` da «Muy pronto» con candado
+   válido y `https://www.planta14.com` lleva a `https://planta14.com`. Eso confirma que el DNS apunta al servidor, que
+   no queda ninguna redirección de IONOS delante y que Let's Encrypt emite el certificado (ningún registro CAA lo
+   impide). Si no fuera así, se arregla antes del paso (`docs/INSTALAR-V2-TEASER.md`).
+6. Avisa a la redacción de la hora: unos minutos sin poder guardar (modo mantenimiento) y volver a entrar después.
 
-## 2. Bajar el TTL del DNS (24 horas antes)
+## 2. DNS: ya hecho
 
-En el panel de IONOS, planta14.com → DNS, edita **solo estos registros** y pon el **TTL más bajo que ofrezca** (5
-minutos, si aparece; si no, 1 hora). No cambies todavía su valor:
+Pablo ya cambió el DNS en IONOS. No hay que bajar el TTL ni tocar nada el día del paso:
 
-| Registro | Tipo | Hoy | El día del paso |
-|---|---|---|---|
-| `@` (planta14.com) | A | (el valor actual, anótalo) | **`87.106.30.18`** |
-| `@` (planta14.com) | AAAA | (si existe, anótalo) | **se quita** (el servidor se publica solo por IPv4) |
-| `www` | A, AAAA o CNAME | (el valor actual, anótalo) | **CNAME `planta14.com`** (o A `87.106.30.18`); quita su AAAA si lo hay |
-| `pruebas` | A | `87.106.30.18` | **sin cambios** |
-| MX, TXT (SPF, DMARC), CNAME o TXT de DKIM (`…._domainkey`) | — | — | **no se tocan** |
+| Registro | Tipo | Valor |
+|---|---|---|
+| `@` (planta14.com) | A | `87.106.30.18` (sin AAAA: el servidor se publica solo por IPv4) |
+| `www` | A o CNAME | `87.106.30.18` o `planta14.com` (sin AAAA) |
+| `pruebas` | A | `87.106.30.18` |
+| MX, TXT (SPF, DMARC), CNAME o TXT de DKIM (`…._domainkey`) | — | **no se tocan** |
 
-Al día siguiente, comprueba desde PowerShell que el TTL ya es el bajo (aparece en la respuesta):
+Para comprobarlo desde PowerShell (las dos deben dar `87.106.30.18`):
 
 ```powershell
 Resolve-DnsName planta14.com -Type A
+```
+
+```powershell
+Resolve-DnsName www.planta14.com
 ```
 
 ## 3. Ensayo general sin tocar el DNS
 
 Comprueba el Caddy de producción delante de la web real sin cambiar nada de lo que está en marcha: arranca un segundo
 Caddy temporal, con la configuración de producción y un certificado interno, que escucha **solo** en el propio servidor
-(127.0.0.1). La web, la base de datos y el Caddy de pruebas no se tocan.
+(127.0.0.1). La web, la base de datos, el Caddy de pruebas y la página de espera de planta14.com no se tocan.
 
 **En el servidor:**
 
@@ -154,27 +158,14 @@ bash infra/backup/offsite-sync.sh --env-file infra/.env.production
 cp -p infra/.env.production infra/.env.pruebas-antes-del-paso
 ```
 
-**3. DNS** (Pablo, en el panel de IONOS), como en la tabla del apartado 2:
+**3. DNS:** nada que hacer, ya apunta al servidor (apartado 2). Hasta el paso 5, planta14.com sigue con la página de
+espera.
 
-1. Quita la redirección de dominio de IONOS, si la había (apartado 1, punto 6).
-2. Pon el A de `@` en `87.106.30.18` y quita su AAAA, si existe.
-3. Pon `www` como CNAME a `planta14.com` y quita su AAAA, si existe.
-4. Deja `pruebas`, MX y TXT como están.
-
-Espera a que desde PowerShell las dos respuestas den `87.106.30.18`:
-
-```powershell
-Resolve-DnsName planta14.com -Type A
-```
-
-```powershell
-Resolve-DnsName www.planta14.com
-```
-
-**4. Activa la configuración de producción** en el `.env` (`nano infra/.env.production`), con las siete líneas de la
-tabla del apartado 0:
+**4. Apaga la página de espera y activa la configuración de producción** en el `.env` (`nano infra/.env.production`),
+con las ocho líneas de la tabla del apartado 0:
 
 ```
+PLANTA14_TEASER=off
 SITE_DOMAIN=planta14.com
 PREPRODUCTION_AUTH=off
 SITE_INDEXABLE=true
@@ -185,9 +176,10 @@ OFFSITE_PREFIX=planta14/produccion
 ```
 
 **5. Aplica los cambios: Caddy y certificados.** Se vuelve a desplegar la **misma** versión: no se reconstruye nada.
-Activa unos minutos el modo mantenimiento, hace otra copia, reinicia la web con las direcciones nuevas y recrea Caddy,
-que pide a Let's Encrypt los certificados de `planta14.com` y `www.planta14.com` (y mantiene el de
-`pruebas.planta14.com` para la redirección):
+Activa unos minutos el modo mantenimiento, hace otra copia, reinicia la web con las direcciones nuevas y recrea Caddy.
+Caddy ya tiene los certificados de `planta14.com` y `www.planta14.com` (los emitió para la página de espera) y los
+reutiliza, así que planta14.com pasa de «Muy pronto» a la web sin cortes de candado; mantiene el de
+`pruebas.planta14.com` para la redirección:
 
 ```bash
 DEPLOY_FORCE=1 bash infra/deploy/deploy.sh --env-file infra/.env.production COMMIT-VALIDADO
@@ -198,7 +190,8 @@ echo "código: $?"
 ```
 
 Debe terminar en «Desplegada», con código 0. El despliegue se niega si algo no cuadra: indexar con la contraseña
-puesta, indexar un dominio que no sea planta14.com o redirigir el dominio anterior sin decir cuál.
+puesta, indexar un dominio que no sea planta14.com, redirigir el dominio anterior sin decir cuál o dejar la página de
+espera encendida con `SITE_DOMAIN=planta14.com`.
 
 Si el certificado tarda, mira el registro de Caddy (un par de minutos es normal):
 
@@ -233,7 +226,8 @@ bash infra/deploy/status.sh --env-file infra/.env.production
 ## 6. Vuelta atrás
 
 **Si falla el paso 5 o alguna comprobación importante**, vuelve a la configuración de pruebas y repite el despliegue
-de la misma versión. La web vuelve a ser pruebas.planta14.com con todo el contenido (nada se ha borrado):
+de la misma versión. La web vuelve a ser pruebas.planta14.com con todo el contenido (nada se ha borrado), y
+planta14.com vuelve a la página de espera (el `.env` guardado la tiene encendida):
 
 ```bash
 cp -p infra/.env.pruebas-antes-del-paso infra/.env.production
@@ -243,9 +237,8 @@ cp -p infra/.env.pruebas-antes-del-paso infra/.env.production
 DEPLOY_FORCE=1 bash infra/deploy/deploy.sh --env-file infra/.env.production COMMIT-VALIDADO
 ```
 
-**DNS:** si el problema es del DNS o de IONOS, vuelve a poner en el panel los valores de la captura del apartado 1
-(A y AAAA de `@` y `www`, y la redirección si la había). Con el TTL bajo, el cambio se nota en minutos. El correo no se
-ha tocado en ningún caso.
+**DNS:** no hay que volver atrás: con la página de espera, planta14.com ya apuntaba al servidor. El correo no se ha
+tocado en ningún caso.
 
 ## 7. Prueba de carga (antes del paso)
 
@@ -320,8 +313,7 @@ Si algo no se cumple, no se hace el paso: se mira primero con el informe y `dock
 
 ## 9. Lo que Pablo tiene que hacer fuera del servidor
 
-1. **IONOS:** el TTL 24 horas antes, quitar la redirección de dominio si la hay y el cambio de los registros el día
-   del paso (apartados 2 y 4). Nada en MX ni TXT.
+1. **IONOS:** nada más. El DNS ya está cambiado (apartado 2). Nada en MX ni TXT.
 2. **Google Search Console** (search.google.com/search-console).
    - Añade la propiedad **de dominio** `planta14.com`. Se verifica con un registro TXT que Search Console te da: es un
      TXT nuevo y **no** sustituye a SPF ni a DMARC.

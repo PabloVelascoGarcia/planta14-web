@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Aplica a Caddy los cambios del .env sin reconstruir ni tocar la web: poner o quitar la contraseña de
-# preproducción (PREPRODUCTION_AUTH), cambiar su hash o la redirección del dominio anterior. Recrea solo el
+# preproducción (PREPRODUCTION_AUTH), cambiar su hash, la redirección del dominio anterior o la página de espera de
+# planta14.com (PLANTA14_TEASER). Recrea solo el
 # contenedor de Caddy (unos segundos) y comprueba el resultado.
 # Para cambios de la web (SITE_DOMAIN, SITE_INDEXABLE...) usa deploy.sh con DEPLOY_FORCE=1 (ver la guía).
 #
@@ -32,4 +33,20 @@ else
   [[ $health == 200 && $home == 200 ]] || die "Se esperaba /api/health 200 y la portada 200 (sin contraseña)"
   log "Contraseña de preproducción QUITADA: la web es pública"
   record "preproduccion-contrasena-quitada"
+fi
+# Página de espera de planta14.com: con el certificado ya emitido, https://planta14.com da 200 con «Muy pronto» y
+# www redirige. La primera vez Let's Encrypt tarda unos segundos (hasta un par de minutos).
+teaser() { curl --silent --max-time 10 --noproxy '*' --resolve "$1:443:127.0.0.1" "${@:2}" "https://$1/" 2>/dev/null || true; }
+if [[ ${PLANTA14_TEASER:-off} == on ]]; then
+  insecure=(); [[ ${CADDY_TLS_MODE:-acme} == internal ]] && insecure=(--insecure)
+  for _ in $(seq 1 60); do teaser planta14.com "${insecure[@]}" | grep -q 'Muy pronto' && break; sleep 3; done
+  if teaser planta14.com "${insecure[@]}" | grep -q 'Muy pronto'; then
+    log "Página de espera EN planta14.com: certificado válido y página servida"
+    log "www.planta14.com → $(teaser www.planta14.com "${insecure[@]}" -o /dev/null -w '%{http_code} %{redirect_url}')"
+    record "teaser-puesto"
+  else
+    die "planta14.com no sirve la página de espera con un certificado válido. Mira: docker compose ... logs caddy (ver docs/INSTALAR-V2-TEASER.md)"
+  fi
+else
+  log "Página de espera de planta14.com: apagada (PLANTA14_TEASER=off)"
 fi

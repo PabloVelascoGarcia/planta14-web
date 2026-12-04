@@ -55,6 +55,51 @@ import www_{$CADDY_WWW_REDIRECT:on}
 
 import previous_{$CADDY_PREVIOUS_DOMAIN_REDIRECT:off}
 
+# Página de espera de planta14.com (PLANTA14_TEASER=on), mientras la web se prueba en pruebas.planta14.com: sirve
+# solo infra/teaser/index.html, con certificado de Let's Encrypt, www → planta14.com y http → https (automático).
+# Cualquier ruta devuelve la misma página con 200. Sin noindex. Registro aparte (teaser-access.log) para
+# infra/deploy/visitas-teaser.sh. No cambia nada del bloque de SITE_DOMAIN. El día del paso se apaga
+# (PLANTA14_TEASER=off) y SITE_DOMAIN pasa a planta14.com (docs/PASO-A-PLANTA14.md).
+(teaser_on) {
+	planta14.com {
+		import tls_{$CADDY_TLS_MODE:acme}
+		import security_headers
+		header {
+			Content-Security-Policy "default-src 'none'; style-src 'sha256-MwY+GOrNSQunsI1uRuSA2DUCyJkHoVkVXQy8koOQ/e0='; script-src 'sha256-uh8rAV7DrJSVNHNmcKTdgQzQJA64dwI5ff6jzDjqdbs='; base-uri 'none'; form-action 'none'; frame-ancestors 'self'"
+			Cache-Control "public, max-age=300"
+			-Last-Modified
+		}
+		encode zstd gzip
+		root * /srv/teaser
+		rewrite * /index.html
+		file_server
+		log {
+			output file /var/log/caddy/teaser-access.log {
+				roll_size 50MiB
+				roll_keep 10
+			}
+			format json
+		}
+	}
+	www.planta14.com {
+		import tls_{$CADDY_TLS_MODE:acme}
+		import security_headers
+		redir https://planta14.com{uri} permanent
+		log {
+			output file /var/log/caddy/teaser-access.log {
+				roll_size 50MiB
+				roll_keep 10
+			}
+			format json
+		}
+	}
+}
+
+(teaser_off) {
+}
+
+import teaser_{$PLANTA14_TEASER:off}
+
 # Modo preproducción: toda la web pide una contraseña común (autenticación básica; hash bcrypt en
 # PREPRODUCTION_AUTH_HASH), salvo /api/health (monitor externo y despliegue) y la comprobación del modo
 # mantenimiento que hace deploy.sh. Se quita con PREPRODUCTION_AUTH=off e infra/deploy/aplicar-caddy.sh.
