@@ -8,6 +8,9 @@ Rama **`desarrollo/planta14-v2-retoques-portada`**, sobre **`9c5261a`** (lo inst
 **Commit a desplegar: `588d1c1`** (`588d1c139b04870765af7fce0f1e8735f6263dec`).
 Este commit incluye el código; el siguiente solo añade esta guía.
 
+**Si ya está puesta la página de espera de planta14.com** (`docs/INSTALAR-V2-TEASER.md`), despliega en su lugar
+`9342f2cf5c0a62c2b7d451ce9829a4d52936c600`: incluye todo esto, con la misma migración, y no quita la página de espera.
+
 - **Una migración, solo de esquema, que no modifica ningún dato:** `20261204_132837_magazine`.
   - Crea las tablas nuevas del magazine (piezas, sus versiones y su ajuste).
   - Añade una columna vacía en la tabla de documentos bloqueados del CMS.
